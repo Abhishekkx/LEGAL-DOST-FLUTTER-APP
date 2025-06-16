@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'generated/l10n/app_localizations.dart';
+import '../generated/l10n/app_localizations.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:http/http.dart' as http;
 import 'dart:convert';

@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'generated/l10n/app_localizations.dart';
+import '../generated/l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:legal_dost/services/database_service.dart';
 import 'package:legal_dost/services/auth_service.dart';
@@ -10,7 +10,12 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image/image.dart' as img;
 
 class LawyerRegistrationScreen extends StatefulWidget {
-  const LawyerRegistrationScreen({super.key});
+  final Function(String) onLanguageChange; // Add this parameter
+
+  const LawyerRegistrationScreen({
+    super.key,
+    required this.onLanguageChange, // Mark as required
+  });
 
   @override
   State<LawyerRegistrationScreen> createState() => _LawyerRegistrationScreenState();
@@ -286,8 +291,6 @@ class _LawyerRegistrationScreenState extends State<LawyerRegistrationScreen> {
     ]
   };
 
-
-
   List<String> get _states => _stateDistrictMap.keys.toList();
   List<String> get _districts => _selectedState != null ? _stateDistrictMap[_selectedState] ?? [] : [];
 
@@ -363,7 +366,7 @@ class _LawyerRegistrationScreenState extends State<LawyerRegistrationScreen> {
         MaterialPageRoute(
           builder: (context) => HomeScreen(
             role: 'lawyer',
-            // onLanguageChange is now optional, so we don't need to pass it
+            onLanguageChange: widget.onLanguageChange, // Pass the required parameter
           ),
         ),
       );

@@ -9,7 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  shared_preferences: ^2.3.0  # Updated
+  shared_preferences: ^2.5.3  # Updated
   image_picker: ^1.1.2  # Updated
   cached_network_image: ^3.4.0  # Updated
   flutter_localizations:
@@ -24,6 +24,7 @@ dependencies:
   cloud_firestore: ^5.4.3  # Updated
   uuid: ^4.5.0  # Updated
   firebase_storage: ^12.3.2  # Updated (ensure compatibility with other Firebase packages)
+  google_sign_in: ^6.2.1  # Added for Google Sign-In
   image: ^4.2.0
 
 dev_dependencies:
@@ -41,6 +42,22 @@ flutter:
   assets:
     - assets/loader.gif
     - assets/app_icon/
+    - assets/images/splash_bg.png
+    - assets/images/user_selection.png
+    - assets/images/lawyer_selection.png
+    - assets/images/default_profile_image.png
+    - assets/images/google_logo.png
+  fonts:
+    - family: PublicSans
+      fonts:
+        - asset: assets/fonts/PublicSans-Regular.ttf
+        - asset: assets/fonts/PublicSans-Bold.ttf
+          weight: 700
+    - family: NotoSans
+      fonts:
+        - asset: assets/fonts/NotoSans-Regular.ttf
+        - asset: assets/fonts/NotoSans-Bold.ttf
+          weight: 700
 
 
 

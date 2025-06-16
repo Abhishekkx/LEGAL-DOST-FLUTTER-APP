@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Legal Dost';
 
   @override
-  String get welcomeMessage => 'Welcome to Legal Dost!';
+  String get welcomeMessage => 'Welcome to Legal Dost';
 
   @override
   String get fileYourCase => 'File Your Case';
@@ -162,7 +162,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get name => 'Name';
 
   @override
-  String get nameRequired => 'Name is required.';
+  String get nameRequired => 'Name is required';
 
   @override
   String get email => 'Email';
@@ -195,7 +195,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expertise => 'Expertise';
 
   @override
-  String get expertiseRequired => 'Please select your area of expertise.';
+  String get expertiseRequired => 'Expertise is required';
 
   @override
   String get casesHandled => 'Cases Handled';
@@ -435,10 +435,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get district => 'District';
 
   @override
-  String get stateRequired => 'State is required.';
+  String get stateRequired => 'State is required';
 
   @override
-  String get districtRequired => 'District is required.';
+  String get districtRequired => 'District is required';
 
   @override
   String get contactingLawyer => 'Contacting Lawyer';
@@ -550,4 +550,115 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ok => 'ok';
+
+  @override
+  String get appSubtitle => 'Your trusted companion for legal support and guidance.';
+
+  @override
+  String get getStarted => 'Get Started';
+
+  @override
+  String get selectYourRole => 'Select your role';
+
+  @override
+  String get userRoleTitle => 'For citizens and students';
+
+  @override
+  String get userRoleDescription => 'Access legal resources, connect with lawyers, and get AI-driven assistance.';
+
+  @override
+  String get lawyerRoleTitle => 'For legal professionals';
+
+  @override
+  String get lawyerRoleDescription => 'Manage cases, connect with clients, and offer your expertise.';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get chat => 'Chat';
+
+  @override
+  String get help => 'Help';
+
+  @override
+  String get community => 'Community';
+
+  @override
+  String get editProfile => 'Edit Profile';
+
+  @override
+  String get experience => 'Experience';
+
+  @override
+  String get communityComingSoon => 'Community page coming soon!';
+
+  @override
+  String get editProfileComingSoon => 'Edit profile functionality coming soon!';
+
+  @override
+  String get noBioAvailable => 'No bio available';
+
+  @override
+  String get experienceYearsRequired => 'Experience years are required';
+
+  @override
+  String get invalidExperienceYears => 'Enter a valid number of years';
+
+  @override
+  String get uploadProfileImage => 'Upload Profile Image';
+
+  @override
+  String get imageSelected => 'Image selected';
+
+  @override
+  String get register => 'Register';
+
+  @override
+  String get registrationSuccessful => 'Registration successful';
+
+  @override
+  String get createAccount => 'Create Account';
+
+  @override
+  String get alreadyHaveAccount => 'Already Have Account';
+
+  @override
+  String get welcomeToLegalDost => 'Welcome to Legal Dost';
+
+  @override
+  String get signInToAccessFeatures => 'Sign in to access features';
+
+  @override
+  String get signInWithGoogle => 'Sign in with Google';
+
+  @override
+  String get tryAgainLater => 'Try again later';
+
+  @override
+  String get tryDifferentFilters => 'Try different filters';
+
+  @override
+  String get homeSubtitle => 'Legal help at your fingertips';
+
+  @override
+  String get quiz => 'Quiz';
+
+  @override
+  String get legalSuggestion => 'Legal Suggestion';
+
+  @override
+  String get logoutConfirmation => 'Are you sure you want to logout?';
+
+  @override
+  String get contactSection => 'Contact Section';
+
+  @override
+  String get contact => 'Contact';
+
+  @override
+  String get accountType => 'Account Type';
+
+  @override
+  String get featureComingSoon => 'Feature coming soon';
 }

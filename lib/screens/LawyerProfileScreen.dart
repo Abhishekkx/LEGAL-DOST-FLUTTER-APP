@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'generated/l10n/app_localizations.dart';
+import '../generated/l10n/app_localizations.dart';
 import 'package:legal_dost/services/database_service.dart';
 import 'package:legal_dost/services/auth_service.dart';
 // import 'chat_screen.dart'; // No longer needed

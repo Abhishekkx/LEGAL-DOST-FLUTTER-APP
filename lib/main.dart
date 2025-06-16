@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'generated/l10n/app_localizations.dart';
-import 'legal_info_screen.dart';
-import 'quiz_screen.dart';
-import 'legal_aid_screen.dart';
-import 'file_case_screen.dart';
-import 'legal_suggestion_screen.dart';
-import 'hire_lawyer_screen.dart';
-import 'role_selection_screen.dart';
-import 'LawyerRegistrationScreen.dart';
-import 'LawyerProfileScreen.dart';
-import 'auth_screen.dart';
+import 'screens/legal_info_screen.dart';
+import 'screens/quiz_screen.dart';
+import 'screens/legal_aid_screen.dart';
+import 'screens/file_case_screen.dart';
+import 'screens/legal_suggestion_screen.dart';
+import 'screens/hire_lawyer_screen.dart';
+import 'screens/role_selection_screen.dart';
+import 'screens/LawyerRegistrationScreen.dart';
+import 'screens/LawyerProfileScreen.dart';
+import 'screens/auth_screen.dart';
+import 'screens/splash_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/bottom_nav_bar.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:legal_dost/services/database_service.dart';
 import 'package:legal_dost/services/auth_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'theme/app_theme.dart';
+import 'theme/page_transitions.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,26 +47,8 @@ class _LegalDostAppState extends State<LegalDostApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Legal Dost',
-      theme: ThemeData(
-        primarySwatch: Colors.teal,
-        useMaterial3: true,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.teal,
-          elevation: 4,
-          centerTitle: true,
-        ),
-        textTheme: const TextTheme(
-          headlineMedium: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: Colors.teal,
-          ),
-          bodyMedium: TextStyle(
-            fontSize: 16,
-            color: Colors.black87,
-          ),
-        ),
-      ),
+      theme: AppTheme.getTheme(),
+      debugShowCheckedModeBanner: false,
       locale: _locale,
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -73,19 +60,45 @@ class _LegalDostAppState extends State<LegalDostApp> {
         Locale('en'),
         Locale('hi'),
       ],
-      home: StreamBuilder(
-        stream: AuthService().authStateChanges,
+      // Add named routes
+      routes: {
+        '/auth': (context) => const AuthScreen(),
+      },
+      home: FutureBuilder<bool>(
+        future: _checkFirstLaunch(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (snapshot.hasData) {
-            return RoleBasedNavigation(uid: snapshot.data!.uid);
+          if (snapshot.hasData && snapshot.data == true) {
+            return SplashScreen(
+              onGetStarted: () async {
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setBool('hasSeenSplashScreen', true);
+                setState(() {});
+              },
+            );
           }
-          return const AuthScreen();
+          return StreamBuilder(
+            stream: AuthService().authStateChanges,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasData) {
+                return RoleBasedNavigation(uid: snapshot.data!.uid);
+              }
+              return const AuthScreen();
+            },
+          );
         },
       ),
     );
+  }
+
+  Future<bool> _checkFirstLaunch() async {
+    final prefs = await SharedPreferences.getInstance();
+    return !(prefs.getBool('hasSeenSplashScreen') ?? false);
   }
 }
 
@@ -115,17 +128,19 @@ class RoleBasedNavigation extends StatelessWidget {
 
         bool hasCompletedRoleSelection = prefs.getBool('hasCompletedRoleSelection') ?? false;
 
+        final onLanguageChange = (String languageCode) {
+          _LegalDostAppState? state = context.findAncestorStateOfType<_LegalDostAppState>();
+          state?._changeLanguage(languageCode);
+        };
+
         if (!hasCompletedRoleSelection) {
           databaseService.resetUserData(uid);
-          return const RoleSelectionScreen();
+          return RoleSelectionScreen(
+            onLanguageChange: onLanguageChange, // Pass the function
+          );
         }
 
         if (role != null) {
-          final onLanguageChange = (String languageCode) {
-            _LegalDostAppState? state = context.findAncestorStateOfType<_LegalDostAppState>();
-            state?._changeLanguage(languageCode);
-          };
-
           if (role == 'user') {
             return HomeScreen(
               role: 'user',
@@ -138,11 +153,15 @@ class RoleBasedNavigation extends StatelessWidget {
                 onLanguageChange: onLanguageChange,
               );
             } else {
-              return const LawyerRegistrationScreen();
+              return LawyerRegistrationScreen(
+                onLanguageChange: onLanguageChange,
+              );
             }
           }
         }
-        return const RoleSelectionScreen();
+        return RoleSelectionScreen(
+          onLanguageChange: onLanguageChange, // Pass the function
+        );
       },
     );
   }
@@ -155,10 +174,8 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.role,
-    this.onLanguageChange = _defaultLanguageChange,
+    required this.onLanguageChange,
   });
-
-  static void _defaultLanguageChange(String languageCode) {}
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -167,6 +184,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   bool _showWelcome = true;
   final AuthService _authService = AuthService();
+  int _currentIndex = 1; // Home is the 1st index
 
   @override
   void initState() {
@@ -181,16 +199,15 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _navigateToProfile() {
-    if (widget.role == 'lawyer') {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => LawyerProfileScreen(uid: AuthService().getCurrentUserUid()!)),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('User profile screen not implemented yet')),
-      );
-    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ProfileScreen(
+          role: widget.role,
+          onLanguageChange: widget.onLanguageChange,
+        ),
+      ),
+    );
   }
 
   void _logout() async {
@@ -294,12 +311,17 @@ class _HomeScreenState extends State<HomeScreen> {
     if (widget.role == 'lawyer') {
       tiles.add(
         FeatureTile(
-          title: 'View Profile',
+          title: localizations.viewProfile,
           icon: Icons.account_circle,
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => LawyerProfileScreen(uid: AuthService().getCurrentUserUid()!)),
+              MaterialPageRoute(
+                builder: (context) => ProfileScreen(
+                  role: widget.role,
+                  onLanguageChange: widget.onLanguageChange,
+                ),
+              ),
             );
           },
         ),
@@ -452,6 +474,12 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ],
+      ),
+      bottomNavigationBar: BottomNavBar(
+        currentIndex: _currentIndex,
+        onTap: (index) => setState(() => _currentIndex = index),
+        role: widget.role,
+        onLanguageChange: widget.onLanguageChange,
       ),
     );
   }

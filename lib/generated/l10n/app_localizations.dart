@@ -104,7 +104,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeMessage.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Legal Dost!'**
+  /// **'Welcome to Legal Dost'**
   String get welcomeMessage;
 
   /// No description provided for @fileYourCase.
@@ -404,7 +404,7 @@ abstract class AppLocalizations {
   /// No description provided for @nameRequired.
   ///
   /// In en, this message translates to:
-  /// **'Name is required.'**
+  /// **'Name is required'**
   String get nameRequired;
 
   /// Label for email input field
@@ -470,7 +470,7 @@ abstract class AppLocalizations {
   /// No description provided for @expertiseRequired.
   ///
   /// In en, this message translates to:
-  /// **'Please select your area of expertise.'**
+  /// **'Expertise is required'**
   String get expertiseRequired;
 
   /// No description provided for @casesHandled.
@@ -950,13 +950,13 @@ abstract class AppLocalizations {
   /// No description provided for @stateRequired.
   ///
   /// In en, this message translates to:
-  /// **'State is required.'**
+  /// **'State is required'**
   String get stateRequired;
 
   /// No description provided for @districtRequired.
   ///
   /// In en, this message translates to:
-  /// **'District is required.'**
+  /// **'District is required'**
   String get districtRequired;
 
   /// No description provided for @contactingLawyer.
@@ -1180,6 +1180,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ok'**
   String get ok;
+
+  /// No description provided for @appSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trusted companion for legal support and guidance.'**
+  String get appSubtitle;
+
+  /// No description provided for @getStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get getStarted;
+
+  /// No description provided for @selectYourRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your role'**
+  String get selectYourRole;
+
+  /// No description provided for @userRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For citizens and students'**
+  String get userRoleTitle;
+
+  /// No description provided for @userRoleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Access legal resources, connect with lawyers, and get AI-driven assistance.'**
+  String get userRoleDescription;
+
+  /// No description provided for @lawyerRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For legal professionals'**
+  String get lawyerRoleTitle;
+
+  /// No description provided for @lawyerRoleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage cases, connect with clients, and offer your expertise.'**
+  String get lawyerRoleDescription;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chat;
+
+  /// No description provided for @help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get help;
+
+  /// No description provided for @community.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get community;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get editProfile;
+
+  /// No description provided for @experience.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience'**
+  String get experience;
+
+  /// No description provided for @communityComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Community page coming soon!'**
+  String get communityComingSoon;
+
+  /// No description provided for @editProfileComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile functionality coming soon!'**
+  String get editProfileComingSoon;
+
+  /// No description provided for @noBioAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No bio available'**
+  String get noBioAvailable;
+
+  /// No description provided for @experienceYearsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience years are required'**
+  String get experienceYearsRequired;
+
+  /// No description provided for @invalidExperienceYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number of years'**
+  String get invalidExperienceYears;
+
+  /// No description provided for @uploadProfileImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Profile Image'**
+  String get uploadProfileImage;
+
+  /// No description provided for @imageSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Image selected'**
+  String get imageSelected;
+
+  /// No description provided for @register.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get register;
+
+  /// No description provided for @registrationSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration successful'**
+  String get registrationSuccessful;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get createAccount;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already Have Account'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @welcomeToLegalDost.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Legal Dost'**
+  String get welcomeToLegalDost;
+
+  /// No description provided for @signInToAccessFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to access features'**
+  String get signInToAccessFeatures;
+
+  /// No description provided for @signInWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get signInWithGoogle;
+
+  /// No description provided for @tryAgainLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again later'**
+  String get tryAgainLater;
+
+  /// No description provided for @tryDifferentFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Try different filters'**
+  String get tryDifferentFilters;
+
+  /// No description provided for @homeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal help at your fingertips'**
+  String get homeSubtitle;
+
+  /// No description provided for @quiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get quiz;
+
+  /// No description provided for @legalSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal Suggestion'**
+  String get legalSuggestion;
+
+  /// No description provided for @logoutConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to logout?'**
+  String get logoutConfirmation;
+
+  /// No description provided for @contactSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Section'**
+  String get contactSection;
+
+  /// No description provided for @contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get contact;
+
+  /// No description provided for @accountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Type'**
+  String get accountType;
+
+  /// No description provided for @featureComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature coming soon'**
+  String get featureComingSoon;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

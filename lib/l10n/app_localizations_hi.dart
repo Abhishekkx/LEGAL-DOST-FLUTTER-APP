@@ -12,7 +12,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appTitle => 'लीगल दोस्त';
 
   @override
-  String get welcomeMessage => 'लीगल दोस्त में आपका स्वागत है!';
+  String get welcomeMessage => 'लीगल दोस्त में आपका स्वागत है';
 
   @override
   String get fileYourCase => 'अपना मामला दर्ज करें';
@@ -162,7 +162,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get name => 'नाम';
 
   @override
-  String get nameRequired => 'नाम आवश्यक है।';
+  String get nameRequired => 'नाम आवश्यक है';
 
   @override
   String get email => 'ईमेल';
@@ -195,7 +195,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get expertise => 'विशेषज्ञता';
 
   @override
-  String get expertiseRequired => 'कृपया अपना विशेषज्ञता क्षेत्र चुनें।';
+  String get expertiseRequired => 'विशेषज्ञता आवश्यक है';
 
   @override
   String get casesHandled => 'संचालित मामले';
@@ -435,10 +435,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get district => 'जिला';
 
   @override
-  String get stateRequired => 'राज्य आवश्यक है।';
+  String get stateRequired => 'राज्य आवश्यक है';
 
   @override
-  String get districtRequired => 'जिला आवश्यक है।';
+  String get districtRequired => 'जिला आवश्यक है';
 
   @override
   String get contactingLawyer => 'वकील से संपर्क करना';
@@ -550,4 +550,115 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ok => 'ठीक है';
+
+  @override
+  String get appSubtitle => 'कानूनी सहायता और मार्गदर्शन के लिए आपका विश्वसनीय साथी।';
+
+  @override
+  String get getStarted => 'शुरू करें';
+
+  @override
+  String get selectYourRole => 'अपनी भूमिका चुनें';
+
+  @override
+  String get userRoleTitle => 'नागरिकों और छात्रों के लिए';
+
+  @override
+  String get userRoleDescription => 'कानूनी संसाधनों तक पहुंचें, वकीलों से संपर्क करें, और AI-चालित सहायता प्राप्त करें।';
+
+  @override
+  String get lawyerRoleTitle => 'कानूनी पेशेवरों के लिए';
+
+  @override
+  String get lawyerRoleDescription => 'मामलों का प्रबंधन करें, ग्राहकों से संपर्क करें, और अपनी विशेषज्ञता प्रदान करें।';
+
+  @override
+  String get home => 'होम';
+
+  @override
+  String get chat => 'चैट';
+
+  @override
+  String get help => 'सहायता';
+
+  @override
+  String get community => 'समुदाय';
+
+  @override
+  String get editProfile => 'प्रोफाइल संपादित करें';
+
+  @override
+  String get experience => 'Experience';
+
+  @override
+  String get communityComingSoon => 'समुदाय पेज जल्द ही आ रहा है!';
+
+  @override
+  String get editProfileComingSoon => 'प्रोफाइल संपादन कार्यक्षमता जल्द ही आ रही है!';
+
+  @override
+  String get noBioAvailable => 'कोई जैव उपलब्ध नहीं';
+
+  @override
+  String get experienceYearsRequired => 'अनुभव के वर्ष आवश्यक हैं';
+
+  @override
+  String get invalidExperienceYears => 'वर्षों की एक मान्य संख्या दर्ज करें';
+
+  @override
+  String get uploadProfileImage => 'प्रोफाइल छवि अपलोड करें';
+
+  @override
+  String get imageSelected => 'छवि चयनित';
+
+  @override
+  String get register => 'पंजीकरण करें';
+
+  @override
+  String get registrationSuccessful => 'पंजीकरण सफल';
+
+  @override
+  String get createAccount => 'खाता बनाएं';
+
+  @override
+  String get alreadyHaveAccount => 'पहले से ही खाता है';
+
+  @override
+  String get welcomeToLegalDost => 'लीगल दोस्त में आपका स्वागत है';
+
+  @override
+  String get signInToAccessFeatures => 'विशेषताओं का उपयोग करने के लिए साइन इन करें';
+
+  @override
+  String get signInWithGoogle => 'Google से साइन इन करें';
+
+  @override
+  String get tryAgainLater => 'कृपया बाद में पुनः प्रयास करें';
+
+  @override
+  String get tryDifferentFilters => 'अन्य फ़िल्टर आज़माएं';
+
+  @override
+  String get homeSubtitle => 'कानूनी सहायता अब आपके हाथ में';
+
+  @override
+  String get quiz => 'प्रश्नोत्तरी';
+
+  @override
+  String get legalSuggestion => 'कानूनी सुझाव';
+
+  @override
+  String get logoutConfirmation => 'क्या आप वाकई लॉगआउट करना चाहते हैं?';
+
+  @override
+  String get contactSection => 'संपर्क अनुभाग';
+
+  @override
+  String get contact => 'संपर्क करें';
+
+  @override
+  String get accountType => 'खाता प्रकार';
+
+  @override
+  String get featureComingSoon => 'यह सुविधा जल्द ही आ रही है';
 }

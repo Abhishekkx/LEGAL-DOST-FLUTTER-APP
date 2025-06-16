@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'generated/l10n/app_localizations.dart';
-import 'services/api_service.dart';
+import '../generated/l10n/app_localizations.dart';
+import '../services/api_service.dart';
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key});

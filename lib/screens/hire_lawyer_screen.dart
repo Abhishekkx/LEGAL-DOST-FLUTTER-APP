@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'generated/l10n/app_localizations.dart';
+import '../generated/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-// import 'chat_screen.dart'; // No longer needed
+import '../theme/app_theme.dart';
+import '../widgets/custom_widgets.dart';
+import '../theme/page_transitions.dart';
+import 'chat_screen.dart';
 
 class HireLawyerScreen extends StatefulWidget {
   const HireLawyerScreen({super.key});
@@ -273,30 +276,72 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.selectExpertise),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+        contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
+        title: Text(
+          AppLocalizations.of(context)!.selectExpertise,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            color: AppTheme.primaryColor,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: _expertiseOptions.map((expertise) {
-              return RadioListTile<String>(
-                title: Text(expertise),
-                value: expertise,
-                groupValue: tempExpertise,
-                onChanged: (value) {
-                  setState(() {
-                    tempExpertise = value;
-                  });
-                },
-              );
-            }).toList(),
+            children: [
+              const SizedBox(height: 8),
+              ..._expertiseOptions.map((expertise) {
+                final isSelected = tempExpertise == expertise;
+                return Container(
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: isSelected ? AppTheme.primaryColor.withOpacity(0.1) : Colors.transparent,
+                    border: Border.all(
+                      color: isSelected ? AppTheme.primaryColor : Colors.grey.withOpacity(0.3),
+                      width: isSelected ? 2 : 1,
+                    ),
+                  ),
+                  child: RadioListTile<String>(
+                    title: Text(
+                      expertise,
+                      style: TextStyle(
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        color: isSelected ? AppTheme.primaryColor : Colors.black87,
+                      ),
+                    ),
+                    value: expertise,
+                    groupValue: tempExpertise,
+                    activeColor: AppTheme.primaryColor,
+                    onChanged: (value) {
+                      setState(() {
+                        tempExpertise = value;
+                      });
+                    },
+                  ),
+                );
+              }).toList(),
+              const SizedBox(height: 16),
+            ],
           ),
         ),
         actions: [
-          TextButton(
+          CustomButton(
+            onPressed: () => Navigator.pop(context),
+            text: AppLocalizations.of(context)!.cancel,
+            buttonType: ButtonType.secondary,
+          ),
+          CustomButton(
             onPressed: () => Navigator.pop(context, tempExpertise),
-            child: Text(AppLocalizations.of(context)!.apply),
+            text: AppLocalizations.of(context)!.apply,
+            buttonType: ButtonType.primary,
           ),
         ],
+        actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        actionsAlignment: MainAxisAlignment.spaceEvenly,
       ),
     );
 
@@ -310,11 +355,21 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
   Future<void> _showLocationFilterDialog(BuildContext context) async {
     String? tempState = _selectedState;
     String? tempDistrict = _selectedDistrict;
-    final result = await showDialog<Map<String, String?>>(
-      context: context,
+    final result = await showDialog<Map<String, String?>>(      context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(AppLocalizations.of(context)!.filterByLocation),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+          contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
+          title: Text(
+            AppLocalizations.of(context)!.filterByLocation,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: AppTheme.primaryColor,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -368,19 +423,24 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
                     });
                   },
                 ),
+                const SizedBox(height: 24),
               ],
             ),
           ),
           actions: [
-            TextButton(
+            CustomButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context)!.cancel),
+              text: AppLocalizations.of(context)!.cancel,
+              buttonType: ButtonType.secondary,
             ),
-            TextButton(
+            CustomButton(
               onPressed: () => Navigator.pop(context, {'state': tempState, 'district': tempDistrict}),
-              child: Text(AppLocalizations.of(context)!.apply),
+              text: AppLocalizations.of(context)!.apply,
+              buttonType: ButtonType.primary,
             ),
           ],
+          actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          actionsAlignment: MainAxisAlignment.spaceEvenly,
         ),
       ),
     );
@@ -424,106 +484,95 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
     final localizations = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(localizations.hireALawyer),
-        centerTitle: true,
-        backgroundColor: Colors.teal,
-        elevation: 0,
+      appBar: CustomAppBar(
+        title: localizations.hireALawyer,
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    decoration: InputDecoration(
-                      labelText: _searchByDistrict
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.white,
+              AppTheme.primaryColor.withOpacity(0.05),
+            ],
+          ),
+        ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: CustomTextField(
+                      controller: _searchController,
+                      label: '',
+                      hint: _searchByDistrict
                           ? localizations.searchByDistrict
                           : localizations.searchByName,
-                      prefixIcon: const Icon(Icons.search),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                      filled: true,
-                      fillColor: Colors.grey[100],
-                    ),
-                    onChanged: (query) {
-                      setState(() {
-                        _searchQuery = query;
-                      });
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  icon: Icon(_searchByDistrict ? Icons.person : Icons.location_on),
-                  tooltip: _searchByDistrict
-                      ? localizations.switchToNameSearch
-                      : localizations.switchToDistrictSearch,
-                  onPressed: () {
-                    setState(() {
-                      _searchByDistrict = !_searchByDistrict;
-                      _searchController.clear();
-                      _searchQuery = '';
-                    });
-                  },
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  ElevatedButton.icon(
-                    onPressed: () => _showExpertiseFilterDialog(context),
-                    icon: const Icon(Icons.business_center, color: Colors.white),
-                    label: Text(localizations.filterByExpertise, style: const TextStyle(color: Colors.white)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.teal[700],
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      prefixIcon: Icons.search,
+                      onChanged: (query) {
+                        setState(() {
+                          _searchQuery = query;
+                        });
+                      },
                     ),
                   ),
                   const SizedBox(width: 8),
-                  ElevatedButton.icon(
-                    onPressed: () => _showLocationFilterDialog(context),
-                    icon: const Icon(Icons.location_city, color: Colors.white),
-                    label: Text(localizations.filterByLocation, style: const TextStyle(color: Colors.white)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.teal[700],
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton.icon(
+                  IconButton(
+                    icon: Icon(_searchByDistrict ? Icons.person : Icons.location_on),
+                    tooltip: _searchByDistrict
+                        ? localizations.switchToNameSearch
+                        : localizations.switchToDistrictSearch,
                     onPressed: () {
                       setState(() {
-                        _searchQuery = '';
-                        _selectedExpertise = null;
-                        _selectedState = null;
-                        _selectedDistrict = null;
+                        _searchByDistrict = !_searchByDistrict;
                         _searchController.clear();
-                        _searchByDistrict = false;
+                        _searchQuery = '';
                       });
                     },
-                    icon: const Icon(Icons.refresh, color: Colors.white),
-                    label: Text(localizations.reset, style: const TextStyle(color: Colors.white)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.teal[700],
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    ),
                   ),
                 ],
               ),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    CustomButton(
+                      onPressed: () => _showExpertiseFilterDialog(context),
+                      text: localizations.filterByExpertise,
+                      buttonType: ButtonType.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    CustomButton(
+                      onPressed: () => _showLocationFilterDialog(context),
+                      text: localizations.filterByLocation,
+                      buttonType: ButtonType.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    CustomButton(
+                      onPressed: () {
+                        setState(() {
+                          _searchQuery = '';
+                          _selectedExpertise = null;
+                          _selectedState = null;
+                          _selectedDistrict = null;
+                          _searchController.clear();
+                          _searchByDistrict = false;
+                        });
+                      },
+                      text: localizations.reset,
+                      buttonType: ButtonType.secondary,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           if (_selectedExpertise != null || _selectedState != null || _selectedDistrict != null)
             Padding(
               padding: const EdgeInsets.all(8.0),
@@ -561,32 +610,39 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
               stream: _firestore.collection('lawyers').snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const Center(child: LoadingIndicator());
                 }
                 if (snapshot.hasError) {
-                  return Center(child: Text('Error: ${snapshot.error}'));
+                  return Center(
+                    child: EmptyStateWidget(
+                      icon: Icons.error_outline,
+                      message: 'Error: ${snapshot.error}',
+                    ),
+                  );
                 }
                 if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                  return Center(child: Text(localizations.noLawyersAvailable));
+                  return Center(
+                    child: EmptyStateWidget(
+                      icon: Icons.people_outline,
+                      message: '${localizations.noLawyersAvailable}\n${localizations.tryAgainLater}',
+                    ),
+                  );
                 }
 
                 final filteredLawyers = _filterLawyers(snapshot.data!.docs);
 
                 if (filteredLawyers.isEmpty) {
                   return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.search_off, size: 48, color: Colors.grey),
-                        const SizedBox(height: 16),
-                        Text(localizations.noMatchingLawyers, style: TextStyle(fontSize: 16, color: Colors.grey[700])),
-                      ],
+                    child: EmptyStateWidget(
+                      icon: Icons.search_off,
+                      message: '${localizations.noMatchingLawyers}\n${localizations.tryDifferentFilters}',
                     ),
                   );
                 }
 
                 return ListView.builder(
                   itemCount: filteredLawyers.length,
+                  padding: const EdgeInsets.only(bottom: 16),
                   itemBuilder: (context, index) {
                     final lawyerData = filteredLawyers[index].data() as Map<String, dynamic>;
                     final String name = lawyerData['name'] ?? 'Unknown';
@@ -597,41 +653,64 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
                     final String profileImageUrl = lawyerData['profileImageUrl'] ?? '';
                     final String uid = filteredLawyers[index].id;
 
-                    return Card(
-                      elevation: 4,
+                    return CustomCard(
                       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(12.0),
-                        onTap: () => _showLawyerDetails(context, lawyerData, localizations, uid),
-                        leading: CircleAvatar(
-                          radius: 30,
-                          backgroundColor: Colors.grey[300],
-                          backgroundImage: profileImageUrl.isNotEmpty
-                              ? CachedNetworkImageProvider(profileImageUrl)
-                              : null,
-                          child: profileImageUrl.isEmpty
-                              ? const Icon(Icons.person, size: 30, color: Colors.teal)
-                              : null,
-                        ),
-                        title: Text(
-                          name,
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      onTap: () => _showLawyerDetails(context, lawyerData, localizations, uid),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Row(
                           children: [
-                            Text('${localizations.expertise}: $expertise'),
-                            Text('${localizations.experienceYears}: $experience'),
-                            Text('${localizations.location}: $district, $state'),
+                            CustomAvatar(
+                              imageUrl: profileImageUrl,
+                              radius: 30,
+                              name: name,
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    name,
+                                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.primaryColor,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  _buildInfoRow(Icons.business_center, expertise),
+                                  _buildInfoRow(Icons.work, '${localizations.experienceYears}: $experience'),
+                                  _buildInfoRow(Icons.location_on, '$district, $state'),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.arrow_forward_ios, color: Colors.teal),
                           ],
                         ),
-                        trailing: const Icon(Icons.arrow_forward_ios, color: Colors.teal),
                       ),
                     );
                   },
                 );
               },
+            ),
+          ),
+        ],
+      ),
+    ));
+  }
+
+  Widget _buildInfoRow(IconData icon, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: [
+          Icon(icon, size: 14, color: Colors.grey[600]),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(color: Colors.grey[700]),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -652,19 +731,24 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (context) => DraggableScrollableSheet(
         initialChildSize: 0.7,
         maxChildSize: 0.9,
         minChildSize: 0.5,
         expand: false,
         builder: (context, scrollController) => Container(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(24.0),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 10,
+                offset: const Offset(0, -5),
+              ),
+            ],
           ),
           child: ListView(
             controller: scrollController,
@@ -679,70 +763,112 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundColor: Colors.grey[300],
-                    backgroundImage: profileImageUrl.isNotEmpty
-                        ? CachedNetworkImageProvider(profileImageUrl)
-                        : null,
-                    child: profileImageUrl.isEmpty
-                        ? const Icon(Icons.person, size: 50, color: Colors.teal)
-                        : null,
+                  Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 10,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: CustomAvatar(
+                      imageUrl: profileImageUrl,
+                      radius: 50,
+                      name: name,
+                    ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 20),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           name,
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.teal),
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.primaryColor,
+                          ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(expertise, style: TextStyle(fontSize: 16, color: Colors.grey[700])),
                         const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Icon(Icons.location_on, size: 16, color: Colors.grey[600]),
-                            const SizedBox(width: 4),
-                            Expanded(child: Text('$district, $state', style: TextStyle(color: Colors.grey[600]))),
-                          ],
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: AppTheme.primaryColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: AppTheme.primaryColor.withOpacity(0.3),
+                            ),
+                          ),
+                          child: Text(
+                            expertise,
+                            style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.bold),
+                          ),
                         ),
+                        const SizedBox(height: 8),
+                        _buildDetailRow(Icons.location_on, '$district, $state'),
+                        const SizedBox(height: 4),
+                        _buildDetailRow(Icons.email, email),
                       ],
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
-              _detailItem(Icons.email, '${localizations.email}: $email'),
-              _detailItem(Icons.work, '${localizations.experienceYears}: $experience'),
-              const Divider(height: 32),
-              Text(
-                localizations.bio,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.teal),
-              ),
-              const SizedBox(height: 8),
-              Text(bio, style: const TextStyle(fontSize: 16, color: Colors.black87)),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(localizations.chatComingSoon),
-                      duration: const Duration(seconds: 2),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Row(
+                  children: [
+                    const Expanded(child: CustomDivider()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      child: Text('Details', style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.bold)),
                     ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.teal,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    const Expanded(child: CustomDivider()),
+                  ],
                 ),
-                child: Text('Chat', style: const TextStyle(fontSize: 16, color: Colors.white)),
+              ),
+              const SizedBox(height: 16),
+              CustomCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildDetailSection(
+                      context,
+                      Icons.work,
+                      localizations.experience,
+                      '$experience ${localizations.years}',
+                      Colors.orange,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildDetailSection(
+                      context,
+                      Icons.info,
+                      localizations.bio,
+                      bio,
+                      Colors.purple,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 32),
+              Row(
+                children: [
+                  Expanded(
+                    child: CustomButton(
+                      onPressed: () => _navigateToChat(context, uid, name),
+                      text: localizations.contactLawyer,
+                      buttonType: ButtonType.primary,
+                      isFullWidth: true,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -765,6 +891,76 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDetailRow(IconData icon, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: Colors.grey[600]),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDetailSection(BuildContext context, IconData icon, String title, String content, Color color) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, color: color, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                title,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.only(left: 40.0),
+            child: Text(
+              content,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _navigateToChat(BuildContext context, String lawyerId, String lawyerName) async {
+    Navigator.pop(context);
+    Navigator.push(
+      context,
+      FadePageRoute(
+        page: ChatScreen(
+          recipientUid: lawyerId,
+          recipientName: lawyerName,
+        ),
       ),
     );
   }
