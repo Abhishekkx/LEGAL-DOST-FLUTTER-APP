@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import '../generated/l10n/app_localizations.dart';
 import 'package:legal_dost/main.dart';
 import 'profile_screen.dart';
+import 'community_screen.dart';
+import 'chat_list_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/custom_animation_widgets.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -21,58 +24,82 @@ class BottomNavBar extends StatelessWidget {
   void _navigate(BuildContext context, int index) {
     if (index == currentIndex) return; // Avoid re-navigating to the same page
 
+    // Call the onTap callback to update the parent's state
+    onTap(index);
+    
+    // Show loading overlay
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return const FullScreenLoader(
+          message: 'Loading resources...',
+        );
+      },
+    );
+    
+    // Use a more efficient navigation approach that preserves state
+    Widget targetScreen;
+    
     switch (index) {
       case 0: // Community
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.communityComingSoon)),
+        targetScreen = CommunityScreen(
+          role: role,
+          onLanguageChange: onLanguageChange,
         );
         break;
       case 1: // Home
-        Navigator.pushReplacement(
-          context,
-          PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => HomeScreen(
-              role: role,
-              onLanguageChange: onLanguageChange,
-            ),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              const begin = 0.0;
-              const end = 1.0;
-              const curve = Curves.easeInOut;
-              var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
-              var fadeAnimation = animation.drive(tween);
-              return FadeTransition(opacity: fadeAnimation, child: child);
-            },
-            transitionDuration: const Duration(milliseconds: 300),
-          ),
+        targetScreen = HomeScreen(
+          role: role,
+          onLanguageChange: onLanguageChange,
         );
         break;
-      case 2: // Profile
-        Navigator.pushReplacement(
-          context,
-          PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => ProfileScreen(
-              role: role,
-              onLanguageChange: onLanguageChange,
-            ),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              const begin = 0.0;
-              const end = 1.0;
-              const curve = Curves.easeInOut;
-              var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
-              var fadeAnimation = animation.drive(tween);
-              return FadeTransition(opacity: fadeAnimation, child: child);
-            },
-            transitionDuration: const Duration(milliseconds: 300),
-          ),
+      case 2: // Chat
+        targetScreen = ChatListScreen(
+          role: role,
+          onLanguageChange: onLanguageChange,
         );
         break;
+      case 3: // Profile
+        targetScreen = ProfileScreen(
+          role: role,
+          onLanguageChange: onLanguageChange,
+        );
+        break;
+      default:
+        return;
     }
+    
+    // Add a small delay to show the loading animation
+    Future.delayed(const Duration(milliseconds: 800), () {
+      // Dismiss the loading dialog if the context is still valid
+      if (context.mounted) {
+        Navigator.of(context).pop(); // Dismiss the loading dialog
+        
+        // Use pushAndRemoveUntil to clear the navigation stack
+        // This prevents building up multiple instances of screens
+        Navigator.of(context).pushAndRemoveUntil(
+          PageRouteBuilder(
+            pageBuilder: (context, animation, secondaryAnimation) => targetScreen,
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              const begin = 0.0;
+              const end = 1.0;
+              const curve = Curves.easeInOut;
+              var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+              var fadeAnimation = animation.drive(tween);
+              return FadeTransition(opacity: fadeAnimation, child: child);
+            },
+            transitionDuration: const Duration(milliseconds: 300),
+          ),
+          (route) => false, // Remove all previous routes
+        );
+      }
+    });
   }
   
-  Widget _buildNavItem(BuildContext context, {required IconData icon, required String label, required int index}) {
+  Widget _buildNavItem(BuildContext context, int index, IconData icon, String label) {
     final isSelected = currentIndex == index;
-    final color = isSelected ? AppTheme.primaryColor : Colors.grey;
+    final color = isSelected ? AppTheme.primaryColor : AppTheme.textSecondaryColor;
     
     return GestureDetector(
       onTap: () {
@@ -83,7 +110,7 @@ class BottomNavBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: isSelected ? BoxDecoration(
           color: AppTheme.primaryColor.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
         ) : null,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -98,8 +125,9 @@ class BottomNavBar extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: FontWeight.w600,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 color: color,
+                letterSpacing: 0.2,
               ),
             ),
           ],
@@ -117,39 +145,27 @@ class BottomNavBar extends StatelessWidget {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 12,
             offset: const Offset(0, -2),
+            spreadRadius: 1,
           ),
         ],
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(16),
+          topRight: Radius.circular(16),
+        ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: SafeArea(
         top: false,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            // Community
-            _buildNavItem(
-              context,
-              icon: Icons.forum_outlined,
-              label: localizations.community,
-              index: 0,
-            ),
-            // Home
-            _buildNavItem(
-              context,
-              icon: Icons.home_outlined,
-              label: localizations.home,
-              index: 1,
-            ),
-            // Profile
-            _buildNavItem(
-              context,
-              icon: Icons.person_outline,
-              label: localizations.profile,
-              index: 2,
-            ),
+            _buildNavItem(context, 0, Icons.people_outlined, localizations.community),
+            _buildNavItem(context, 1, Icons.home_outlined, localizations.home),
+            _buildNavItem(context, 2, Icons.chat_outlined, localizations.chat),
+            _buildNavItem(context, 3, Icons.person_outlined, localizations.profile),
           ],
         ),
       ),

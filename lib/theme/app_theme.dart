@@ -1,26 +1,26 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  // Primary color palette
-  static const Color primaryColor = Color(0xFF2A5298); // Deep blue
-  static const Color primaryLightColor = Color(0xFF4A72C4); // Lighter blue
-  static const Color primaryDarkColor = Color(0xFF1A3A7A); // Darker blue
-  static const Color accentColor = Color(0xFFE57C23); // Orange accent
+  // Primary and accent colors
+  static const Color primaryColor = Color(0xFF1B365D); // Deep Navy Blue - Trust and authority
+  static const Color primaryLightColor = Color(0xFF2C4A7A); // Lighter navy blue
+  static const Color primaryDarkColor = Color(0xFF0F2440); // Darker navy blue
+  static const Color accentColor = Color(0xFFF59E0B); // Warm Gold/Amber - Premium and accessible
   
   // Secondary colors
-  static const Color secondaryColor = Color(0xFF6C757D); // Gray
-  static const Color secondaryLightColor = Color(0xFFADB5BD); // Light gray
-  static const Color secondaryDarkColor = Color(0xFF495057); // Dark gray
+  static const Color secondaryColor = Color(0xFF10B981); // Soft Teal - Modern and calming
+  static const Color secondaryLightColor = Color(0xFF34D399); // Light teal
+  static const Color secondaryDarkColor = Color(0xFF059669); // Dark teal
   
   // Background colors
-  static const Color scaffoldBackgroundColor = Color(0xFFF8F9FA); // Light background
-  static const Color cardColor = Colors.white;
-  static const Color dividerColor = Color(0xFFE9ECEF); // Light divider
+  static const Color scaffoldBackgroundColor = Color(0xFFFAFBFC); // Off-white with subtle warm undertones
+  static const Color cardColor = Colors.white; // Pure white for cards
+  static const Color dividerColor = Color(0xFFE5E7EB); // Light divider
   
   // Text colors
-  static const Color textPrimaryColor = Color(0xFF212529); // Dark text
-  static const Color textSecondaryColor = Color(0xFF6C757D); // Gray text
-  static const Color textLightColor = Color(0xFFADB5BD); // Light text
+  static const Color textPrimaryColor = Color(0xFF374151); // Charcoal for readability
+  static const Color textSecondaryColor = Color(0xFF6B7280); // Medium gray text
+  static const Color textLightColor = Color(0xFF9CA3AF); // Light text
   
   // Status colors
   static const Color successColor = Color(0xFF28A745); // Green
@@ -30,37 +30,41 @@ class AppTheme {
   
   // Button styles
   static ButtonStyle primaryButtonStyle = ElevatedButton.styleFrom(
-    backgroundColor: primaryColor,
+    backgroundColor: primaryDarkColor,
     foregroundColor: Colors.white,
-    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    elevation: 2,
+    elevation: 0,
+    textStyle: const TextStyle(fontWeight: FontWeight.w600, letterSpacing: 0.5),
   );
   
   static ButtonStyle secondaryButtonStyle = ElevatedButton.styleFrom(
     backgroundColor: secondaryColor,
     foregroundColor: Colors.white,
-    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    elevation: 2,
+    elevation: 0,
+    textStyle: const TextStyle(fontWeight: FontWeight.w600, letterSpacing: 0.5),
   );
   
   static ButtonStyle outlinedButtonStyle = OutlinedButton.styleFrom(
-    foregroundColor: primaryColor,
-    side: const BorderSide(color: primaryColor),
-    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+    foregroundColor: primaryDarkColor,
+    side: const BorderSide(color: primaryDarkColor, width: 2),
+    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    textStyle: const TextStyle(fontWeight: FontWeight.w600, letterSpacing: 0.5),
   );
   
   // Card styles
   static BoxDecoration cardDecoration = BoxDecoration(
     color: cardColor,
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(8),
     boxShadow: [
       BoxShadow(
-        color: Colors.black.withOpacity(0.05),
-        blurRadius: 10,
+        color: Colors.black.withOpacity(0.08),
+        blurRadius: 12,
         offset: const Offset(0, 4),
+        spreadRadius: 1,
       ),
     ],
   );
@@ -74,7 +78,9 @@ class AppTheme {
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      labelStyle: const TextStyle(color: textSecondaryColor, fontWeight: FontWeight.w500),
+      hintStyle: const TextStyle(color: textLightColor, fontSize: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: const BorderSide(color: dividerColor),
@@ -85,48 +91,56 @@ class AppTheme {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: primaryColor, width: 2),
+        borderSide: const BorderSide(color: primaryDarkColor, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: const BorderSide(color: errorColor),
       ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: errorColor, width: 2),
+      ),
     );
   }
   
   // App bar theme
-  static AppBarTheme appBarTheme = const AppBarTheme(
+  static AppBarTheme appBarTheme = AppBarTheme(
     backgroundColor: primaryColor,
     elevation: 0,
-    centerTitle: true,
-    iconTheme: IconThemeData(color: Colors.white),
-    titleTextStyle: TextStyle(
+    titleTextStyle: const TextStyle(
       color: Colors.white,
       fontSize: 20,
       fontWeight: FontWeight.bold,
-      fontFamily: 'NotoSans',
+      letterSpacing: 0.5,
+      fontFamily: 'SF Pro Display',
+    ),
+    centerTitle: true,
+    iconTheme: const IconThemeData(color: Colors.white),
+    actionsIconTheme: const IconThemeData(
+      color: Colors.white,
     ),
   );
   
   // Text themes
   static TextTheme textTheme = const TextTheme(
-    displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: textPrimaryColor, fontFamily: 'NotoSans'),
-    displayMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: textPrimaryColor, fontFamily: 'NotoSans'),
-    displaySmall: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: textPrimaryColor, fontFamily: 'NotoSans'),
-    headlineMedium: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textPrimaryColor, fontFamily: 'NotoSans'),
-    titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textPrimaryColor, fontFamily: 'NotoSans'),
-    bodyLarge: TextStyle(fontSize: 16, color: textPrimaryColor, fontFamily: 'NotoSans'),
-    bodyMedium: TextStyle(fontSize: 14, color: textPrimaryColor, fontFamily: 'NotoSans'),
-    labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: primaryColor, fontFamily: 'NotoSans'),
+    displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: textPrimaryColor, fontFamily: 'SF Pro Display'),
+    displayMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: textPrimaryColor, fontFamily: 'SF Pro Display'),
+    displaySmall: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: textPrimaryColor, fontFamily: 'SF Pro Display'),
+    headlineMedium: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textPrimaryColor, fontFamily: 'SF Pro Display'),
+    titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textPrimaryColor, fontFamily: 'SF Pro Display'),
+    bodyLarge: TextStyle(fontSize: 16, color: textPrimaryColor, fontFamily: 'SF Pro Text', height: 1.5, letterSpacing: 0.2),
+    bodyMedium: TextStyle(fontSize: 14, color: textPrimaryColor, fontFamily: 'SF Pro Text', height: 1.5, letterSpacing: 0.1),
+    labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: primaryColor, fontFamily: 'SF Pro Text', letterSpacing: 0.5),
   );
   
   // Bottom navigation bar theme
   static BottomNavigationBarThemeData bottomNavBarTheme = BottomNavigationBarThemeData(
     backgroundColor: Colors.white,
     selectedItemColor: primaryColor,
-    unselectedItemColor: secondaryColor,
-    selectedLabelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, fontFamily: 'NotoSans'),
-    unselectedLabelStyle: const TextStyle(fontSize: 12, fontFamily: 'NotoSans'),
+    unselectedItemColor: textSecondaryColor,
+    selectedLabelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, fontFamily: 'SF Pro Text', letterSpacing: 0.2),
+    unselectedLabelStyle: const TextStyle(fontSize: 12, fontFamily: 'SF Pro Text'),
     elevation: 8,
     type: BottomNavigationBarType.fixed,
   );
@@ -158,7 +172,7 @@ class AppTheme {
       appBarTheme: appBarTheme,
       textTheme: textTheme,
       buttonTheme: ButtonThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         buttonColor: primaryColor,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(style: primaryButtonStyle),
@@ -167,13 +181,13 @@ class AppTheme {
         filled: true,
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: dividerColor),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: primaryColor, width: 2),
         ),
       ),

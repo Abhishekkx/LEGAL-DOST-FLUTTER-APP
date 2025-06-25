@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Ensure the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Check if the requesting user matches the document UID
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+    
+    // Check if the user is a participant in the chat
+    function isChatParticipant(chatParticipants) {
+      return isAuthenticated() && request.auth.uid in chatParticipants;
+    }
+    
+    // Allow read access to all lawyer documents (public access)
+    match /lawyers/{uid} {
+      allow read: if isAuthenticated(); // Any authenticated user can read lawyer profiles
+      allow write: if isOwner(uid);     // Only the owner can write their profile
+    }
+    
+    // Allow all authenticated users to read user profiles, but only the owner can write
+    match /users/{uid} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(uid);
+    }
+    
+    // Rules for the chats collection
+    match /chats/{chatId} {
+      // Allow creating a chat if the user is listed in the participants array
+      allow create: if isAuthenticated() && 
+                     request.auth.uid in request.resource.data.participants;
+      
+      // Allow reading a chat if the user is a participant
+      allow read: if isAuthenticated() && 
+                   resource != null && 
+                   request.auth.uid in resource.data.participants;
+      
+      // Allow updating a chat if the user is a participant
+      allow update: if isAuthenticated() && 
+                     resource != null && 
+                     request.auth.uid in resource.data.participants &&
+                     request.resource.data.participants == resource.data.participants;
+      
+      // Disallow deletion of chat documents (or limit to admins if needed)
+      allow delete: if false;
+      
+      // Rules for the messages subcollection
+      match /messages/{messageId} {
+        // Allow reading messages if the user is a participant in the parent chat
+        allow read: if isAuthenticated() && 
+                     request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        
+        // Allow creating a message if the user is a participant and they are the sender
+        allow create: if isAuthenticated() && 
+                       request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants &&
+                       request.resource.data.senderId == request.auth.uid;
+        
+        // Allow updating a message if the user is the sender
+        allow update: if isAuthenticated() && 
+                       resource.data.senderId == request.auth.uid;
+        
+        // Disallow deletion of messages (or implement specific deletion rules if needed)
+        allow delete: if false;
+      }
+    }
+    
+    // Community posts rules
+    match /community_posts/{postId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isOwner(resource.data.authorId);
+      // Replies subcollection
+      match /replies/{replyId} {
+        allow read: if isAuthenticated();
+        allow create: if isAuthenticated();
+        allow update, delete: if isOwner(resource.data.authorId);
+      }
+    }
+  }
+} 

@@ -661,4 +661,31 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get featureComingSoon => 'यह सुविधा जल्द ही आ रही है';
+
+  @override
+  String get userNotLoggedIn => 'उपयोगकर्ता लॉग इन नहीं है। जारी रखने के लिए कृपया साइन इन करें।';
+
+  @override
+  String get featuredServices => 'प्रमुख सेवाएँ';
+
+  @override
+  String get legalSuggestionDesc => 'अपने कानूनी प्रश्नों के लिए विशेषज्ञ सलाह प्राप्त करें।';
+
+  @override
+  String get welcome => 'स्वागत है';
+
+  @override
+  String get explore => 'अन्वेषण करें';
+
+  @override
+  String get noChats => 'अभी तक कोई चैट नहीं';
+
+  @override
+  String get contactUs => 'संपर्क करें';
+
+  @override
+  String get creatingProfile => 'आपकी प्रोफ़ाइल बनाई जा रही है...';
+
+  @override
+  String get authenticating => 'प्रमाणीकृत किया जा रहा है, कृपया प्रतीक्षा करें...';
 }

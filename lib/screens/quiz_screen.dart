@@ -52,6 +52,8 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
         centerTitle: true,
         bottom: TabBar(
           controller: _tabController,
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white70,
           tabs: [
             Tab(text: localizations.generalActs),
             Tab(text: localizations.scenarioBased),

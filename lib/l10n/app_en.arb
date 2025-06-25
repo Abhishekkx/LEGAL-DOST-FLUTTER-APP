@@ -332,6 +332,19 @@
   "contactSection": "Contact Section",
   "contact": "Contact",
   "accountType": "Account Type",
-  "featureComingSoon": "Feature coming soon"
+  "featureComingSoon": "Feature coming soon",
+  "userNotLoggedIn": "User not logged in. Please sign in to continue.",
+  "featuredServices": "Featured Services",
+  "legalSuggestionDesc": "Find expert advice tailored to your legal queries.",
+  "welcome": "Welcome",
+  "explore": "Explore",
+  "noChats": "No chats yet",
+  "contactUs": "Contact Us",
+  "creatingProfile": "Creating your lawyer profile...",
+  "authenticating": "Authenticating...",
+  "creatingProfile": "Creating your profile...",
+  "authenticating": "Authenticating, please wait..."
+
+
 
 }

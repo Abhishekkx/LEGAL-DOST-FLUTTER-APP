@@ -4,6 +4,7 @@ import 'package:legal_dost/services/auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../theme/app_theme.dart';
 import '../widgets/custom_widgets.dart';
+import '../widgets/custom_animation_widgets.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -87,7 +88,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(24),
                       child: Image.asset(
-                        'assets/images/logo.png',
+                        'assets/app_icon/app_icon.png',
                         width: size.width * 0.4,
                         height: size.width * 0.4,
                       ),
@@ -118,7 +119,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   
                   // Google Sign In Button with custom styling
                   _isLoading
-                    ? const LoadingIndicator()
+                    ? HammerLoader(size: 80.0, message: localizations.authenticating)
                     : Row(
                         children: [
                           Expanded(

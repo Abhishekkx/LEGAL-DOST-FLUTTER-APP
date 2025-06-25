@@ -79,7 +79,7 @@ class CustomCard extends StatelessWidget {
 
 class CustomButton extends StatelessWidget {
   final String text;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final ButtonType buttonType;
   final bool isFullWidth;
   final double height;
@@ -89,7 +89,7 @@ class CustomButton extends StatelessWidget {
   const CustomButton({
     super.key,
     required this.text,
-    required this.onPressed,
+    this.onPressed,
     this.buttonType = ButtonType.primary,
     this.isFullWidth = true,
     this.height = 48,

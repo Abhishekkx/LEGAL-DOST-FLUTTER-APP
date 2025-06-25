@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "930079614079",
+    "firebase_url": "https://legaldost-app-default-rtdb.firebaseio.com",
     "project_id": "legaldost-app",
     "storage_bucket": "legaldost-app.firebasestorage.app"
   },
@@ -14,16 +15,24 @@
       },
       "oauth_client": [
         {
-          "client_id": "930079614079-idqc5bj4sltj64aipq5frdtmcr3jt0ij.apps.googleusercontent.com",
-          "client_type": 3
-        },
-        {
-          "client_id": "930079614079-idqc5bj4sltj64aipq5frdtmcr3jt0ij.apps.googleusercontent.com",
+          "client_id": "930079614079-3csl4c37hpc53qf663r99lfco45p8mn9.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.example.legal_dost",
-            "certificate_hash": ""
+            "certificate_hash": "57149aa190a826d6e1c72e61849bbe54c8996b85"
           }
+        },
+        {
+          "client_id": "930079614079-eoao40c5oc0dlubtiqervashajt1347p.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.legal_dost",
+            "certificate_hash": "0a03f1977e640d4afb6764dc439a814ff7ecf541"
+          }
+        },
+        {
+          "client_id": "930079614079-idqc5bj4sltj64aipq5frdtmcr3jt0ij.apps.googleusercontent.com",
+          "client_type": 3
         }
       ],
       "api_key": [
@@ -37,14 +46,6 @@
             {
               "client_id": "930079614079-idqc5bj4sltj64aipq5frdtmcr3jt0ij.apps.googleusercontent.com",
               "client_type": 3
-            },
-            {
-              "client_id": "930079614079-idqc5bj4sltj64aipq5frdtmcr3jt0ij.apps.googleusercontent.com",
-              "client_type": 1,
-              "android_info": {
-                "package_name": "com.example.legal_dost",
-                "certificate_hash": ""
-              }
             }
           ]
         }

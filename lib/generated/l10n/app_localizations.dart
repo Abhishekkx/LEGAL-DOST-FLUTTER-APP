@@ -1402,6 +1402,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Feature coming soon'**
   String get featureComingSoon;
+
+  /// No description provided for @userNotLoggedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'User not logged in. Please sign in to continue.'**
+  String get userNotLoggedIn;
+
+  /// No description provided for @featuredServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured Services'**
+  String get featuredServices;
+
+  /// No description provided for @legalSuggestionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Find expert advice tailored to your legal queries.'**
+  String get legalSuggestionDesc;
+
+  /// No description provided for @welcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get welcome;
+
+  /// No description provided for @explore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get explore;
+
+  /// No description provided for @noChats.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats yet'**
+  String get noChats;
+
+  /// No description provided for @contactUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Us'**
+  String get contactUs;
+
+  /// No description provided for @creatingProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating your profile...'**
+  String get creatingProfile;
+
+  /// No description provided for @authenticating.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticating, please wait...'**
+  String get authenticating;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

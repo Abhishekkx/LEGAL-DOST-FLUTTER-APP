@@ -661,4 +661,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureComingSoon => 'Feature coming soon';
+
+  @override
+  String get userNotLoggedIn => 'User not logged in. Please sign in to continue.';
+
+  @override
+  String get featuredServices => 'Featured Services';
+
+  @override
+  String get legalSuggestionDesc => 'Find expert advice tailored to your legal queries.';
+
+  @override
+  String get welcome => 'Welcome';
+
+  @override
+  String get explore => 'Explore';
+
+  @override
+  String get noChats => 'No chats yet';
+
+  @override
+  String get contactUs => 'Contact Us';
+
+  @override
+  String get creatingProfile => 'Creating your profile...';
+
+  @override
+  String get authenticating => 'Authenticating, please wait...';
 }

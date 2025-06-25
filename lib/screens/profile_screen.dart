@@ -6,6 +6,7 @@ import 'package:legal_dost/services/database_service.dart';
 import 'bottom_nav_bar.dart';
 import '../theme/app_theme.dart';
 import '../widgets/custom_widgets.dart';
+import '../widgets/custom_animation_widgets.dart';
 
 class ProfileScreen extends StatefulWidget {
   final String role;
@@ -24,10 +25,11 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final DatabaseService _databaseService = DatabaseService();
   final AuthService _authService = AuthService();
+  Map<String, dynamic>? _userProfile;
   Map<String, dynamic>? _lawyerProfile;
   bool _isLoading = true;
   String? _errorMessage;
-  int _currentIndex = 2;
+  int _currentIndex = 3;
 
   @override
   void initState() {
@@ -41,18 +43,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (uid == null) {
         throw Exception('User not authenticated');
       }
-
+      final userProfile = await _databaseService.getUserDetails(uid);
+      Map<String, dynamic>? lawyerProfile;
       if (widget.role == 'lawyer') {
-        final profile = await _databaseService.getLawyerProfile(uid);
-        setState(() {
-          _lawyerProfile = profile;
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          _isLoading = false;
-        });
+        lawyerProfile = await _databaseService.getLawyerProfile(uid);
       }
+      setState(() {
+        _userProfile = userProfile;
+        _lawyerProfile = lawyerProfile;
+        _isLoading = false;
+      });
     } catch (e) {
       setState(() {
         _errorMessage = 'Error loading profile: $e';
@@ -94,7 +94,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildMainBody(BuildContext context, AppLocalizations localizations, User? user) {
     if (_isLoading) {
-      return const Center(child: LoadingIndicator());
+      return const HammerLoader(
+        message: 'Building your profile...',
+      );
     }
 
     if (_errorMessage != null) {
@@ -113,8 +115,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           end: Alignment.bottomCenter,
           colors: [
             Colors.white,
-            AppTheme.primaryColor.withOpacity(0.05),
+            Colors.white.withOpacity(0.9),
+            AppTheme.primaryColor.withOpacity(0.1),
+            AppTheme.primaryColor.withOpacity(0.15),
           ],
+          stops: const [0.0, 0.3, 0.7, 1.0],
         ),
       ),
       child: SingleChildScrollView(
@@ -134,7 +139,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
             ),
             const SizedBox(height: 24),
-            _buildLawyerSection(localizations),
+            _buildProfileDetailsSection(),
             const SizedBox(height: 32),
             Row(
               children: [
@@ -154,6 +159,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildProfileHeader(User? user) {
+    final name = _userProfile?['name'] ?? user?.displayName ?? 'User';
+    final email = _userProfile?['email'] ?? user?.email ?? 'No email';
     return Column(
       children: [
         Center(
@@ -171,14 +178,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: CustomAvatar(
               imageUrl: user?.photoURL,
               radius: 60,
-              name: user?.displayName ?? 'User',
+              name: name,
             ),
           ),
         ),
         const SizedBox(height: 24),
         Center(
           child: Text(
-            _buildDisplayName(user),
+            name,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
               color: AppTheme.primaryColor,
@@ -188,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(height: 8),
         Center(
           child: Text(
-            _buildEmailText(user),
+            email,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Colors.grey[700],
             ),
@@ -245,61 +252,62 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return const AssetImage('assets/images/default_profile.png');
   }
 
-  String _buildDisplayName(User? user) {
-    if (widget.role == 'lawyer' && _lawyerProfile != null) {
-      return _lawyerProfile!['name'] ?? 'Unknown';
+  Widget _buildProfileDetailsSection() {
+    // Define the fields to show for each role
+    final Map<String, Map<String, dynamic>> fieldMap = {
+      'user': {
+        'Age': {'key': 'age', 'icon': Icons.cake, 'color': Colors.deepPurple},
+        'Gender': {'key': 'gender', 'icon': Icons.wc, 'color': Colors.pink},
+        'Profession': {'key': 'profession', 'icon': Icons.work, 'color': Colors.teal},
+        'State': {'key': 'state', 'icon': Icons.map, 'color': Colors.green},
+        'District': {'key': 'district', 'icon': Icons.location_city, 'color': Colors.blueGrey},
+        'Role': {'key': 'role', 'icon': Icons.verified_user, 'color': Colors.indigo},
+      },
+      'lawyer': {
+        'Lawyer Type': {'key': 'lawyerType', 'icon': Icons.school, 'color': Colors.blueAccent},
+        'Bar Council ID': {'key': 'barCouncilId', 'icon': Icons.badge, 'color': Colors.brown},
+        'Current Place': {'key': 'currentPlace', 'icon': Icons.place, 'color': Colors.orange},
+        'State': {'key': 'state', 'icon': Icons.map, 'color': Colors.green},
+        'District': {'key': 'district', 'icon': Icons.location_city, 'color': Colors.blueGrey},
+        'Court': {'key': 'court', 'icon': Icons.account_balance, 'color': Colors.deepOrange},
+        'Expertise': {'key': 'expertise', 'icon': Icons.gavel, 'color': Colors.blue},
+        'Year': {'key': 'year', 'icon': Icons.calendar_today, 'color': Colors.purple},
+        'Experience': {'key': 'experience', 'icon': Icons.timeline, 'color': Colors.teal},
+        'College Name': {'key': 'collegeName', 'icon': Icons.school, 'color': Colors.blueAccent},
+        'College Email': {'key': 'collegeEmail', 'icon': Icons.email, 'color': Colors.redAccent},
+      }
+    };
+
+    List<Widget> infoItems = [];
+
+    // Always show user fields
+    if (_userProfile != null) {
+      fieldMap['user']!.forEach((label, meta) {
+        final value = _userProfile![meta['key']]?.toString();
+        if (value != null && value.isNotEmpty && value != 'null') {
+          infoItems.add(_buildInfoItem(label, value, meta['icon'], meta['color']));
+        }
+      });
     }
-    return user?.displayName ?? 'User';
-  }
 
-  String _buildEmailText(User? user) {
-    return user?.email ?? 'No email';
-  }
+    // If lawyer, show lawyer-specific fields
+    if (widget.role == 'lawyer' && _lawyerProfile != null) {
+      fieldMap['lawyer']!.forEach((label, meta) {
+        final value = _lawyerProfile![meta['key']]?.toString();
+        if (value != null && value.isNotEmpty && value != 'null') {
+          infoItems.add(_buildInfoItem(label, value, meta['icon'], meta['color']));
+        }
+      });
+    }
 
-  Widget _buildLawyerSection(AppLocalizations localizations) {
-    if (widget.role != 'lawyer' || _lawyerProfile == null) {
-      return CustomCard(
-        child: _buildInfoItem(
-          localizations.accountType,
-          localizations.user,
-          Icons.person,
-          AppTheme.primaryColor,
-        ),
-      );
+    if (infoItems.isEmpty) {
+      infoItems.add(_buildInfoItem('No profile data available', '', Icons.info, Colors.grey));
     }
 
     return CustomCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildInfoItem(
-            localizations.experience,
-            _buildExperienceText(),
-            Icons.work,
-            Colors.orange,
-          ),
-          const CustomDivider(),
-          _buildInfoItem(
-            localizations.expertise,
-            _lawyerProfile!['expertise'] ?? 'N/A',
-            Icons.gavel,
-            Colors.blue,
-          ),
-          const CustomDivider(),
-          _buildInfoItem(
-            localizations.location,
-            _buildLocationText(),
-            Icons.location_on,
-            Colors.green,
-          ),
-          const CustomDivider(),
-          _buildInfoItem(
-            localizations.bio,
-            _lawyerProfile!['bio'] ?? localizations.noBioAvailable,
-            Icons.info,
-            Colors.purple,
-          ),
-        ],
+        children: infoItems,
       ),
     );
   }
@@ -344,25 +352,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
     );
-  }
-
-  String _buildExperienceText() {
-    if (_lawyerProfile != null) {
-      final experience = _lawyerProfile!['experience'];
-      if (experience != null) {
-        return experience.toString();
-      }
-    }
-    return 'N/A';
-  }
-
-  String _buildLocationText() {
-    if (_lawyerProfile != null) {
-      final state = _lawyerProfile!['state'] ?? 'N/A';
-      final district = _lawyerProfile!['district'] ?? 'N/A';
-      return '$state, $district';
-    }
-    return 'N/A, N/A';
   }
 
   Widget _buildLogoutButton(AppLocalizations localizations) {

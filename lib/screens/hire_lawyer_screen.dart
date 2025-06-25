@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../generated/l10n/app_localizations.dart';
@@ -273,78 +274,106 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
 
   Future<void> _showExpertiseFilterDialog(BuildContext context) async {
     String? tempExpertise = _selectedExpertise;
+    
+    // Get screen size for responsive layout
+    final screenSize = MediaQuery.of(context).size;
+    final isSmallScreen = screenSize.width < 360;
+    
     final result = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => Dialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
-        titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-        contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
-        title: Text(
-          AppLocalizations.of(context)!.selectExpertise,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            color: AppTheme.primaryColor,
-            fontWeight: FontWeight.bold,
+        // Use constraints to ensure dialog doesn't overflow on small screens
+        child: Container(
+          constraints: BoxConstraints(
+            maxWidth: min(screenSize.width * 0.9, 500),
+            maxHeight: screenSize.height * 0.8,
           ),
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 8),
-              ..._expertiseOptions.map((expertise) {
-                final isSelected = tempExpertise == expertise;
-                return Container(
-                  margin: const EdgeInsets.symmetric(vertical: 4),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: isSelected ? AppTheme.primaryColor.withOpacity(0.1) : Colors.transparent,
-                    border: Border.all(
-                      color: isSelected ? AppTheme.primaryColor : Colors.grey.withOpacity(0.3),
-                      width: isSelected ? 2 : 1,
+          child: Padding(
+            padding: EdgeInsets.all(isSmallScreen ? 12 : 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppLocalizations.of(context)!.selectExpertise,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: AppTheme.primaryColor ?? Colors.teal,
+                    fontWeight: FontWeight.bold,
+                    fontSize: isSmallScreen ? 18 : 20, // Adjust font size for small screens
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ..._expertiseOptions.map((expertise) {
+                          final isSelected = tempExpertise == expertise;
+                          return Container(
+                            margin: const EdgeInsets.symmetric(vertical: 4),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: isSelected ? (AppTheme.primaryColor ?? Colors.teal).withOpacity(0.1) : Colors.transparent,
+                              border: Border.all(
+                                color: isSelected ? (AppTheme.primaryColor ?? Colors.teal) : Colors.grey.withOpacity(0.3),
+                                width: isSelected ? 2 : 1,
+                              ),
+                            ),
+                            child: RadioListTile<String>(
+                              title: Text(
+                                expertise,
+                                style: TextStyle(
+                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                  color: isSelected ? (AppTheme.primaryColor ?? Colors.teal) : Colors.black87,
+                                  fontSize: isSmallScreen ? 14 : 16,
+                                ),
+                                overflow: TextOverflow.ellipsis, // Prevent text overflow
+                              ),
+                              value: expertise,
+                              groupValue: tempExpertise,
+                              activeColor: AppTheme.primaryColor ?? Colors.teal,
+                              dense: isSmallScreen, // More compact on small screens
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: isSmallScreen ? 8 : 16,
+                                vertical: 0,
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  tempExpertise = value;
+                                });
+                              },
+                            ),
+                          );
+                        }).toList(),
+                      ],
                     ),
                   ),
-                  child: RadioListTile<String>(
-                    title: Text(
-                      expertise,
-                      style: TextStyle(
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                        color: isSelected ? AppTheme.primaryColor : Colors.black87,
-                      ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(AppLocalizations.of(context)!.cancel),
                     ),
-                    value: expertise,
-                    groupValue: tempExpertise,
-                    activeColor: AppTheme.primaryColor,
-                    onChanged: (value) {
-                      setState(() {
-                        tempExpertise = value;
-                      });
-                    },
-                  ),
-                );
-              }).toList(),
-              const SizedBox(height: 16),
-            ],
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, tempExpertise),
+                      child: Text(AppLocalizations.of(context)!.apply),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
-        actions: [
-          CustomButton(
-            onPressed: () => Navigator.pop(context),
-            text: AppLocalizations.of(context)!.cancel,
-            buttonType: ButtonType.secondary,
-          ),
-          CustomButton(
-            onPressed: () => Navigator.pop(context, tempExpertise),
-            text: AppLocalizations.of(context)!.apply,
-            buttonType: ButtonType.primary,
-          ),
-        ],
-        actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        actionsAlignment: MainAxisAlignment.spaceEvenly,
       ),
     );
-
+    
     if (result != null) {
       setState(() {
         _selectedExpertise = result;
@@ -355,92 +384,130 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
   Future<void> _showLocationFilterDialog(BuildContext context) async {
     String? tempState = _selectedState;
     String? tempDistrict = _selectedDistrict;
-    final result = await showDialog<Map<String, String?>>(      context: context,
+    
+    // Get screen size for responsive layout
+    final screenSize = MediaQuery.of(context).size;
+    final isSmallScreen = screenSize.width < 360;
+    
+    final result = await showDialog<Map<String, String?>>(      
+      context: context,
       builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
+        builder: (context, setDialogState) => Dialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-          contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
-          title: Text(
-            AppLocalizations.of(context)!.filterByLocation,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: AppTheme.primaryColor,
-              fontWeight: FontWeight.bold,
+          // Use constraints to ensure dialog doesn't overflow on small screens
+          child: Container(
+            constraints: BoxConstraints(
+              maxWidth: min(screenSize.width * 0.9, 500),
+              maxHeight: screenSize.height * 0.8,
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(isSmallScreen ? 12 : 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppLocalizations.of(context)!.filterByLocation,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: AppTheme.primaryColor ?? Colors.teal,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${AppLocalizations.of(context)!.state}:'),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            value: tempState,
+                            isExpanded: true, // Prevents overflow by allowing text to wrap
+                            decoration: InputDecoration(
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: isSmallScreen ? 8 : 16, 
+                                vertical: isSmallScreen ? 4 : 8
+                              ),
+                              isDense: isSmallScreen, // More compact on small screens
+                            ),
+                            hint: Text(AppLocalizations.of(context)!.selectState),
+                            items: _states.map((state) {
+                              return DropdownMenuItem<String>(
+                                value: state,
+                                child: Text(
+                                  state,
+                                  overflow: TextOverflow.ellipsis, // Prevent text overflow
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (value) {
+                              setDialogState(() {
+                                tempState = value;
+                                tempDistrict = null;
+                              });
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                          Text('${AppLocalizations.of(context)!.district}:'),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            value: tempDistrict,
+                            isExpanded: true, // Prevents overflow by allowing text to wrap
+                            decoration: InputDecoration(
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: isSmallScreen ? 8 : 16, 
+                                vertical: isSmallScreen ? 4 : 8
+                              ),
+                              isDense: isSmallScreen, // More compact on small screens
+                            ),
+                            hint: Text(AppLocalizations.of(context)!.selectDistrict),
+                            items: tempState != null
+                                ? _stateDistrictMap[tempState]!.map((district) {
+                              return DropdownMenuItem<String>(
+                                value: district,
+                                child: Text(
+                                  district,
+                                  overflow: TextOverflow.ellipsis, // Prevent text overflow
+                                ),
+                              );
+                            }).toList()
+                                : [],
+                            onChanged: tempState == null
+                                ? null
+                                : (value) {
+                              setDialogState(() {
+                                tempDistrict = value;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(AppLocalizations.of(context)!.cancel),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, {'state': tempState, 'district': tempDistrict}),
+                        child: Text(AppLocalizations.of(context)!.apply),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('${AppLocalizations.of(context)!.state}:'),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  value: tempState,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  ),
-                  hint: Text(AppLocalizations.of(context)!.selectState),
-                  items: _states.map((state) {
-                    return DropdownMenuItem<String>(
-                      value: state,
-                      child: Text(state),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    setDialogState(() {
-                      tempState = value;
-                      tempDistrict = null;
-                    });
-                  },
-                ),
-                const SizedBox(height: 16),
-                Text('${AppLocalizations.of(context)!.district}:'),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  value: tempDistrict,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  ),
-                  hint: Text(AppLocalizations.of(context)!.selectDistrict),
-                  items: tempState != null
-                      ? _stateDistrictMap[tempState]!.map((district) {
-                    return DropdownMenuItem<String>(
-                      value: district,
-                      child: Text(district),
-                    );
-                  }).toList()
-                      : [],
-                  onChanged: tempState == null
-                      ? null
-                      : (value) {
-                    setDialogState(() {
-                      tempDistrict = value;
-                    });
-                  },
-                ),
-                const SizedBox(height: 24),
-              ],
-            ),
-          ),
-          actions: [
-            CustomButton(
-              onPressed: () => Navigator.pop(context),
-              text: AppLocalizations.of(context)!.cancel,
-              buttonType: ButtonType.secondary,
-            ),
-            CustomButton(
-              onPressed: () => Navigator.pop(context, {'state': tempState, 'district': tempDistrict}),
-              text: AppLocalizations.of(context)!.apply,
-              buttonType: ButtonType.primary,
-            ),
-          ],
-          actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-          actionsAlignment: MainAxisAlignment.spaceEvenly,
         ),
       ),
     );
@@ -480,223 +547,18 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
-
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: localizations.hireALawyer,
-      ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.white,
-              AppTheme.primaryColor.withOpacity(0.05),
-            ],
-          ),
-        ),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: CustomTextField(
-                      controller: _searchController,
-                      label: '',
-                      hint: _searchByDistrict
-                          ? localizations.searchByDistrict
-                          : localizations.searchByName,
-                      prefixIcon: Icons.search,
-                      onChanged: (query) {
-                        setState(() {
-                          _searchQuery = query;
-                        });
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    icon: Icon(_searchByDistrict ? Icons.person : Icons.location_on),
-                    tooltip: _searchByDistrict
-                        ? localizations.switchToNameSearch
-                        : localizations.switchToDistrictSearch,
-                    onPressed: () {
-                      setState(() {
-                        _searchByDistrict = !_searchByDistrict;
-                        _searchController.clear();
-                        _searchQuery = '';
-                      });
-                    },
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    CustomButton(
-                      onPressed: () => _showExpertiseFilterDialog(context),
-                      text: localizations.filterByExpertise,
-                      buttonType: ButtonType.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    CustomButton(
-                      onPressed: () => _showLocationFilterDialog(context),
-                      text: localizations.filterByLocation,
-                      buttonType: ButtonType.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    CustomButton(
-                      onPressed: () {
-                        setState(() {
-                          _searchQuery = '';
-                          _selectedExpertise = null;
-                          _selectedState = null;
-                          _selectedDistrict = null;
-                          _searchController.clear();
-                          _searchByDistrict = false;
-                        });
-                      },
-                      text: localizations.reset,
-                      buttonType: ButtonType.secondary,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          if (_selectedExpertise != null || _selectedState != null || _selectedDistrict != null)
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  if (_selectedExpertise != null)
-                    Chip(
-                      label: Text(_selectedExpertise!),
-                      deleteIcon: const Icon(Icons.close, size: 16),
-                      onDeleted: () => setState(() => _selectedExpertise = null),
-                    ),
-                  if (_selectedState != null)
-                    Chip(
-                      label: Text('${localizations.state}: $_selectedState'),
-                      deleteIcon: const Icon(Icons.close, size: 16),
-                      onDeleted: () => setState(() {
-                        _selectedState = null;
-                        _selectedDistrict = null;
-                      }),
-                    ),
-                  if (_selectedDistrict != null)
-                    Chip(
-                      label: Text('${localizations.district}: $_selectedDistrict'),
-                      deleteIcon: const Icon(Icons.close, size: 16),
-                      onDeleted: () => setState(() => _selectedDistrict = null),
-                    ),
-                ],
-              ),
-            ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: _firestore.collection('lawyers').snapshots(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: LoadingIndicator());
-                }
-                if (snapshot.hasError) {
-                  return Center(
-                    child: EmptyStateWidget(
-                      icon: Icons.error_outline,
-                      message: 'Error: ${snapshot.error}',
-                    ),
-                  );
-                }
-                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                  return Center(
-                    child: EmptyStateWidget(
-                      icon: Icons.people_outline,
-                      message: '${localizations.noLawyersAvailable}\n${localizations.tryAgainLater}',
-                    ),
-                  );
-                }
-
-                final filteredLawyers = _filterLawyers(snapshot.data!.docs);
-
-                if (filteredLawyers.isEmpty) {
-                  return Center(
-                    child: EmptyStateWidget(
-                      icon: Icons.search_off,
-                      message: '${localizations.noMatchingLawyers}\n${localizations.tryDifferentFilters}',
-                    ),
-                  );
-                }
-
-                return ListView.builder(
-                  itemCount: filteredLawyers.length,
-                  padding: const EdgeInsets.only(bottom: 16),
-                  itemBuilder: (context, index) {
-                    final lawyerData = filteredLawyers[index].data() as Map<String, dynamic>;
-                    final String name = lawyerData['name'] ?? 'Unknown';
-                    final String expertise = lawyerData['expertise'] ?? 'N/A';
-                    final String experience = lawyerData['experience'] ?? 'N/A';
-                    final String state = lawyerData['state'] ?? 'N/A';
-                    final String district = lawyerData['district'] ?? 'N/A';
-                    final String profileImageUrl = lawyerData['profileImageUrl'] ?? '';
-                    final String uid = filteredLawyers[index].id;
-
-                    return CustomCard(
-                      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                      onTap: () => _showLawyerDetails(context, lawyerData, localizations, uid),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12.0),
-                        child: Row(
-                          children: [
-                            CustomAvatar(
-                              imageUrl: profileImageUrl,
-                              radius: 30,
-                              name: name,
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    name,
-                                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppTheme.primaryColor,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  _buildInfoRow(Icons.business_center, expertise),
-                                  _buildInfoRow(Icons.work, '${localizations.experienceYears}: $experience'),
-                                  _buildInfoRow(Icons.location_on, '$district, $state'),
-                                ],
-                              ),
-                            ),
-                            const Icon(Icons.arrow_forward_ios, color: Colors.teal),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    ));
+  void initState() {
+    super.initState();
+    _expertiseOptions = [
+      'Family Law',
+      'Criminal Law',
+      'Corporate Law',
+      'Property Law',
+      'Labour Law',
+      'Civil Law',
+      'Tax Law',
+      'Other',
+    ];
   }
 
   Widget _buildInfoRow(IconData icon, String text) {
@@ -778,10 +640,18 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
                         ),
                       ],
                     ),
-                    child: CustomAvatar(
-                      imageUrl: profileImageUrl,
+                    child: CircleAvatar(
                       radius: 50,
-                      name: name,
+                      backgroundColor: Colors.grey[300],
+                      backgroundImage: profileImageUrl.isNotEmpty
+                          ? CachedNetworkImageProvider(profileImageUrl)
+                          : null,
+                      child: profileImageUrl.isEmpty
+                          ? Text(
+                        name.isNotEmpty ? name[0].toUpperCase() : '?',
+                        style: TextStyle(fontSize: 40, color: AppTheme.primaryColor ?? Colors.teal),
+                      )
+                          : null,
                     ),
                   ),
                   const SizedBox(width: 20),
@@ -793,22 +663,22 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
                           name,
                           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryColor,
+                            color: AppTheme.primaryColor ?? Colors.teal,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: AppTheme.primaryColor.withOpacity(0.1),
+                            color: (AppTheme.primaryColor ?? Colors.teal).withOpacity(0.1),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: AppTheme.primaryColor.withOpacity(0.3),
+                              color: (AppTheme.primaryColor ?? Colors.teal).withOpacity(0.3),
                             ),
                           ),
                           child: Text(
                             expertise,
-                            style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: AppTheme.primaryColor ?? Colors.teal, fontWeight: FontWeight.bold),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -825,17 +695,19 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Row(
                   children: [
-                    const Expanded(child: CustomDivider()),
+                    Expanded(child: Divider(color: Colors.grey[300])),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8.0),
                       child: Text('Details', style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.bold)),
                     ),
-                    const Expanded(child: CustomDivider()),
+                    Expanded(child: Divider(color: Colors.grey[300])),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
-              CustomCard(
+              Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -861,11 +733,17 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: CustomButton(
+                    child: ElevatedButton(
                       onPressed: () => _navigateToChat(context, uid, name),
-                      text: localizations.contactLawyer,
-                      buttonType: ButtonType.primary,
-                      isFullWidth: true,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primaryColor ?? Colors.teal,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      child: Text(
+                        localizations.contactLawyer,
+                        style: const TextStyle(fontSize: 16, color: Colors.white),
+                      ),
                     ),
                   ),
                 ],
@@ -873,24 +751,6 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _detailItem(IconData icon, String text) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: Colors.teal),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(fontSize: 16, color: Colors.black87),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -956,10 +816,271 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
     Navigator.pop(context);
     Navigator.push(
       context,
-      FadePageRoute(
-        page: ChatScreen(
+      MaterialPageRoute(
+        builder: (context) => ChatScreen(
           recipientUid: lawyerId,
           recipientName: lawyerName,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(localizations.hireALawyer),
+        centerTitle: true,
+        backgroundColor: AppTheme.primaryColor ?? Colors.teal,
+      ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.white,
+              (AppTheme.primaryColor ?? Colors.teal).withOpacity(0.05),
+            ],
+          ),
+        ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        labelText: _searchByDistrict
+                            ? localizations.searchByDistrict
+                            : localizations.searchByName,
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        filled: true,
+                        fillColor: Colors.grey[100],
+                      ),
+                      onChanged: (query) {
+                        setState(() {
+                          _searchQuery = query;
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: Icon(_searchByDistrict ? Icons.person : Icons.location_on),
+                    tooltip: _searchByDistrict
+                        ? localizations.switchToNameSearch
+                        : localizations.switchToDistrictSearch,
+                    onPressed: () {
+                      setState(() {
+                        _searchByDistrict = !_searchByDistrict;
+                        _searchController.clear();
+                        _searchQuery = '';
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: () => _showExpertiseFilterDialog(context),
+                      icon: const Icon(Icons.business_center, color: Colors.white),
+                      label: Text(localizations.filterByExpertise, style: const TextStyle(color: Colors.white)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primaryColor ?? Colors.teal,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton.icon(
+                      onPressed: () => _showLocationFilterDialog(context),
+                      icon: const Icon(Icons.location_city, color: Colors.white),
+                      label: Text(localizations.filterByLocation, style: const TextStyle(color: Colors.white)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primaryColor ?? Colors.teal,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _searchQuery = '';
+                          _selectedExpertise = null;
+                          _selectedState = null;
+                          _selectedDistrict = null;
+                          _searchController.clear();
+                          _searchByDistrict = false;
+                        });
+                      },
+                      icon: const Icon(Icons.refresh, color: Colors.white),
+                      label: Text(localizations.reset, style: const TextStyle(color: Colors.white)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primaryColor ?? Colors.teal,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (_selectedExpertise != null || _selectedState != null || _selectedDistrict != null)
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (_selectedExpertise != null)
+                      Chip(
+                        label: Text(_selectedExpertise!),
+                        deleteIcon: const Icon(Icons.close, size: 16),
+                        onDeleted: () => setState(() => _selectedExpertise = null),
+                      ),
+                    if (_selectedState != null)
+                      Chip(
+                        label: Text('${localizations.state}: $_selectedState'),
+                        deleteIcon: const Icon(Icons.close, size: 16),
+                        onDeleted: () => setState(() {
+                          _selectedState = null;
+                          _selectedDistrict = null;
+                        }),
+                      ),
+                    if (_selectedDistrict != null)
+                      Chip(
+                        label: Text('${localizations.district}: $_selectedDistrict'),
+                        deleteIcon: const Icon(Icons.close, size: 16),
+                        onDeleted: () => setState(() => _selectedDistrict = null),
+                      ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: StreamBuilder<QuerySnapshot>(
+                stream: _firestore.collection('lawyers').snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.error_outline, size: 48, color: Colors.red),
+                          const SizedBox(height: 16),
+                          Text('Error: ${snapshot.error}', style: TextStyle(color: Colors.red)),
+                        ],
+                      ),
+                    );
+                  }
+                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.people_outline, size: 48, color: Colors.grey),
+                          const SizedBox(height: 16),
+                          Text(
+                            '${localizations.noLawyersAvailable}\n${localizations.tryAgainLater}',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.grey[700]),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  final filteredLawyers = _filterLawyers(snapshot.data!.docs);
+
+                  if (filteredLawyers.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.search_off, size: 48, color: Colors.grey),
+                          const SizedBox(height: 16),
+                          Text(
+                            '${localizations.noMatchingLawyers}\n${localizations.tryDifferentFilters}',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.grey[700]),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  return ListView.builder(
+                    itemCount: filteredLawyers.length,
+                    padding: const EdgeInsets.only(bottom: 16),
+                    itemBuilder: (context, index) {
+                      final lawyerData = filteredLawyers[index].data() as Map<String, dynamic>;
+                      final String name = lawyerData['name'] ?? 'Unknown';
+                      final String expertise = lawyerData['expertise'] ?? 'N/A';
+                      final String experience = lawyerData['experience'] ?? 'N/A';
+                      final String state = lawyerData['state'] ?? 'N/A';
+                      final String district = lawyerData['district'] ?? 'N/A';
+                      final String profileImageUrl = lawyerData['profileImageUrl'] ?? '';
+                      final String uid = filteredLawyers[index].id;
+
+                      return Card(
+                        elevation: 4,
+                        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.all(12.0),
+                          onTap: () => _showLawyerDetails(context, lawyerData, localizations, uid),
+                          leading: CircleAvatar(
+                            radius: 30,
+                            backgroundColor: Colors.grey[300],
+                            backgroundImage: profileImageUrl.isNotEmpty
+                                ? CachedNetworkImageProvider(profileImageUrl)
+                                : null,
+                            child: profileImageUrl.isEmpty
+                                ? Text(
+                              name.isNotEmpty ? name[0].toUpperCase() : '?',
+                              style: TextStyle(fontSize: 20, color: AppTheme.primaryColor ?? Colors.teal),
+                            )
+                                : null,
+                          ),
+                          title: Text(
+                            name,
+                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.primaryColor ?? Colors.teal),
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildInfoRow(Icons.business_center, expertise),
+                              _buildInfoRow(Icons.work, '${localizations.experienceYears}: $experience'),
+                              _buildInfoRow(Icons.location_on, '$district, $state'),
+                            ],
+                          ),
+                          trailing: Icon(Icons.arrow_forward_ios, color: AppTheme.primaryColor ?? Colors.teal),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );

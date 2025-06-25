@@ -113,7 +113,6 @@ class RoleBasedNavigation extends StatelessWidget {
 
     return FutureBuilder(
       future: Future.wait([
-        SharedPreferences.getInstance(),
         databaseService.getUserRole(uid),
         databaseService.getLawyerRegistrationStatus(uid) ?? Future.value(false),
       ]),
@@ -122,23 +121,13 @@ class RoleBasedNavigation extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
 
-        SharedPreferences prefs = snapshot.data![0] as SharedPreferences;
-        String? role = snapshot.data![1] as String?;
-        bool isLawyerRegistered = snapshot.data![2] as bool? ?? false;
-
-        bool hasCompletedRoleSelection = prefs.getBool('hasCompletedRoleSelection') ?? false;
+        String? role = snapshot.data![0] as String?;
+        bool isLawyerRegistered = snapshot.data![1] as bool? ?? false;
 
         final onLanguageChange = (String languageCode) {
           _LegalDostAppState? state = context.findAncestorStateOfType<_LegalDostAppState>();
           state?._changeLanguage(languageCode);
         };
-
-        if (!hasCompletedRoleSelection) {
-          databaseService.resetUserData(uid);
-          return RoleSelectionScreen(
-            onLanguageChange: onLanguageChange, // Pass the function
-          );
-        }
 
         if (role != null) {
           if (role == 'user') {
@@ -183,8 +172,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _showWelcome = true;
+  bool showWelcomeMessage = true; // Added missing variable
   final AuthService _authService = AuthService();
-  int _currentIndex = 1; // Home is the 1st index
+  int _currentIndex = 1; // Home is now the 1st index (index 1)
 
   @override
   void initState() {
@@ -196,6 +186,30 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
     });
+    _checkWelcomeMessageStatus(); // Check if welcome message should be shown
+  }
+
+  void _checkWelcomeMessageStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool hasShownWelcome = prefs.getBool('hasShownWelcomeMessage') ?? false;
+    
+    if (mounted) {
+      setState(() {
+        // Only show welcome message if it has never been shown before
+        showWelcomeMessage = !hasShownWelcome;
+        
+        // If showing for the first time, save this state permanently
+        if (showWelcomeMessage) {
+          _saveWelcomeMessageStatus();
+        }
+      });
+    }
+  }
+
+  // Save that welcome message has been shown
+  Future<void> _saveWelcomeMessageStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('hasShownWelcomeMessage', true);
   }
 
   void _navigateToProfile() {
@@ -308,25 +322,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ];
 
-    if (widget.role == 'lawyer') {
-      tiles.add(
-        FeatureTile(
-          title: localizations.viewProfile,
-          icon: Icons.account_circle,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => ProfileScreen(
-                  role: widget.role,
-                  onLanguageChange: widget.onLanguageChange,
-                ),
-              ),
-            );
-          },
-        ),
-      );
-    }
+    // View Profile card for lawyers removed as requested
 
     return Scaffold(
       appBar: AppBar(
