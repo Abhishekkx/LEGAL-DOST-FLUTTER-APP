@@ -1,0 +1,147 @@
+Legal Dost – Tech Stack, Features, and Architecture Overview
+============================================================
+
+1. TECH STACK
+-------------
+
+**Frontend:**
+- Flutter (Dart)
+- Material Design 3
+- Custom theming (app_theme.dart)
+- Custom widgets (CustomAppBar, CustomCard, CustomButton, etc.)
+- Animations (HammerLoader, FullScreenLoader, SectionChangeLoader)
+- Localization (English, Hindi; lib/l10n, generated code)
+- Responsive UI, scrollable forms, and adaptive layouts
+
+**Backend / Database:**
+- Firebase Firestore (NoSQL, real-time database)
+- Firebase Authentication (Email/Password, Google Sign-In)
+- Firebase Storage (for profile images, etc.)
+- Firestore Security Rules (custom, role-based, see firestore.rules)
+- Firestore Indexes (for optimized queries, see firestore.indexes.json)
+
+**AI/LLM Integration:**
+- Google Gemini API (generative LLM for legal suggestions, quiz, and legal info)
+- HTTP API integration (api_service.dart)
+- Prompt engineering for concise, structured, and scenario-based legal advice
+
+**Other Tech:**
+- Shared Preferences (local storage for onboarding, role, etc.)
+- Image Picker, Cached Network Image (profile images)
+- Speech-to-Text (voice input for legal suggestions)
+- URL Launcher (open police/legal sites, call helplines)
+- Custom fonts (PublicSans, NotoSans)
+- Git for version control
+
+2. FEATURES & MODULES
+---------------------
+
+- **Authentication:**
+  - Google Sign-In, Firebase Auth, onboarding flow
+  - Role selection (user, lawyer, law student)
+
+- **Personal Details & Registration:**
+  - Unified form for all roles (dynamic fields for user/lawyer/law student)
+  - State/district dropdowns (all India, dynamic)
+  - Expertise dropdown for lawyers/law students
+  - Data saved to Firestore (users, lawyers collections)
+
+- **Profile Page:**
+  - Dynamic display of all user/lawyer details
+  - Profile image, role badge, editable fields (future)
+
+- **Community Page:**
+  - Post messages, threaded replies, lawyer tag
+  - Real-time updates (Firestore streams)
+  - FocusNode management for reply UX
+
+- **Chat & Messaging:**
+  - 1:1 chat (Firestore chats/messages collections)
+  - ChatList, ChatScreen, unread/read logic
+  - Custom chat ID algorithm (sorted UIDs)
+
+- **Lawyer Marketplace:**
+  - Search/filter lawyers by state, district, expertise
+  - Lawyer profile view
+
+- **Legal Suggestions (AI):**
+  - User submits case, gets concise, structured legal analysis
+  - Uses Gemini LLM, prompt engineering for short, actionable output
+  - Voice input (speech-to-text)
+
+- **Legal Info & Quiz:**
+  - Browse legal topics (AI-generated, Gemini)
+  - Interactive quizzes (general and scenario-based, AI-generated)
+  - Quiz scoring, feedback
+
+- **e-FIR & Case Management:**
+  - e-FIR filing (state-specific links, instructions)
+  - Case tracking (basic, extensible)
+
+- **Legal Aid:**
+  - Info on free legal services, helplines, NGOs
+  - Direct call/URL launch for help
+
+- **Navigation & UX:**
+  - Bottom navigation bar (community, home, chat, profile)
+  - Custom animated loaders, error states, empty states
+  - Smooth keyboard handling, overflow prevention
+
+- **Localization:**
+  - English/Hindi support (l10n, ARB files, generated code)
+
+3. ALGORITHMS & LOGIC (INTERVIEW-RELEVANT)
+------------------------------------------
+
+- **Firestore Security Rules:**
+  - Role-based access (isOwner, isAuthenticated, isChatParticipant)
+  - Subcollection rules (messages, replies)
+  - Public/private profile logic
+
+- **Chat ID Generation:**
+  - Deterministic chat ID: sort UIDs, join with underscore
+  - Ensures unique chat for any user pair
+
+- **Prompt Engineering (AI):**
+  - Structured, concise prompts for Gemini LLM
+  - Scenario-based quiz and legal advice
+  - Parsing LLM output into app sections
+
+- **Dynamic Forms:**
+  - Show/hide fields based on role/sub-role
+  - State/district dropdowns update dynamically
+
+- **FocusNode & Keyboard Management:**
+  - Ensures reply boxes and input fields are always visible
+  - AnimatedPadding, FocusNode, addPostFrameCallback
+
+- **Firestore Indexing:**
+  - Composite indexes for community posts, replies (timestamp ordering)
+
+- **Localization:**
+  - ARB files, generated code, runtime locale switching
+
+4. ARCHITECTURE & DESIGN
+------------------------
+
+- Modular screen structure (lib/screens)
+- Service layer for backend/API (lib/services)
+- Custom widgets and theming (lib/widgets, lib/theme)
+- Real-time updates via Firestore streams
+- Stateless/stateful widget separation
+- Clean navigation and state management (setState, FutureBuilder, StreamBuilder)
+
+5. INTERVIEW TIPS (BASED ON THIS APP)
+-------------------------------------
+- Be ready to discuss:
+  - Firestore security rules and access patterns
+  - How to design scalable chat/community features
+  - Prompt engineering for LLMs (Gemini, OpenAI)
+  - Dynamic forms and role-based UI
+  - Real-time updates with Firestore
+  - Handling localization and multi-language support
+  - Efficient navigation and state management in Flutter
+  - How to prevent UI overflow and handle keyboard/input focus
+
+---
+This file was generated by analyzing the Legal Dost codebase. For more details, see the code in the respective directories. 
