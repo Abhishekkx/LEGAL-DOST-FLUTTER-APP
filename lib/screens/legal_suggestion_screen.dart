@@ -127,19 +127,13 @@ class _LegalSuggestionScreenState extends State<LegalSuggestionScreen> {
     const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
     final isEnglish = Localizations.localeOf(context).languageCode == 'en';
     final prompt = '''
-You are a legal expert specializing in Indian law. Analyze the case: "$caseText". Provide a structured response with these exact sections, each starting with the heading in bold followed by a colon and concise bullet points on new lines (use "\n" for line breaks). Avoid lengthy paragraphs but ensure each bullet point is at least 2 lines or slightly more explanatory for clarity:
-- **Understanding of the Case**: Summarize the situation in 2-3 lines.
-- **Laws in Your Favor**: List specific IPC sections or laws with explanations (2 lines each).
-- **Laws Against Your Case**: List potential legal challenges, if any (2 lines each).
-- **Procedures to Follow**: List 2-3 steps to proceed legally (2 lines each).
-- **Actionable Suggestions**: List 2-3 practical steps for the user (2 lines each).
-Example format:
-- **Understanding of the Case**:\nBag snatched by unknown person in market.\nIncident occurred during daytime with witnesses present.
-- **Laws in Your Favor**:\n- Section 379 IPC: Theft, punishable up to 3 years.\nApplies as your bag was stolen without consent.\n- Section 356 IPC: Theft with force, if applicable.\nRelevant if the thief used violence during the act.
-- **Laws Against Your Case**:\n- Lack of evidence may weaken your case.\nNo clear identification of the thief could be an issue.
-- **Procedures to Follow**:\n- File an FIR at the nearest police station.\nInclude details like time, place, and description of the thief.\n- Provide a detailed incident description to the police.\nMention any witnesses or CCTV footage available.
-- **Actionable Suggestions**:\n- Collect witness statements from people nearby.\nTheir testimony can strengthen your case in court.\n- Report immediately to the police for quick action.\nDelays may reduce chances of recovering your bag.
-Respond in ${isEnglish ? 'English' : 'Hindi'} and tailor to Indian law. Keep each bullet point concise but explanatory (2-3 lines).
+You are a legal expert specializing in Indian law. Analyze the case: "$caseText". Provide a structured response with these exact sections, each starting with the heading in bold followed by a colon and concise bullet points (1-2 lines max per point, only the most essential info, no lengthy explanations):
+- **Understanding of the Case**: 1-2 lines summary.
+- **Laws in Your Favor**: 1-2 key laws/sections, 1 line each.
+- **Laws Against Your Case**: 1-2 key challenges, 1 line each.
+- **Procedures to Follow**: 1-2 steps, 1 line each.
+- **Actionable Suggestions**: 1-2 practical steps, 1 line each.
+Respond in ${isEnglish ? 'English' : 'Hindi'} and tailor to Indian law. Keep the entire response as short as possible, only the most important points.
 ''';
     final requestBody = jsonEncode({
       'contents': [

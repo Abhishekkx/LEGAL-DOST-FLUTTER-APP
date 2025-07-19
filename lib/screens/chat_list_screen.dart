@@ -217,10 +217,10 @@ class ChatListItem extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                          name,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),

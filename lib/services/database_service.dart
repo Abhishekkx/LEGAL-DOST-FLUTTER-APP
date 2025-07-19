@@ -40,7 +40,7 @@ class DatabaseService {
         'isLawyerRegistered': isRegistered,
       }, SetOptions(merge: true));
     } catch (e) {
-      throw Exception('Error saving lawyer registration status: $e');
+      throw Exception('Error saving lawyer details: $e');
     }
   }
 
@@ -49,7 +49,7 @@ class DatabaseService {
       DocumentSnapshot doc = await _firestore.collection('users').doc(uid).get();
       return doc.exists ? doc.get('isLawyerRegistered') as bool? : false;
     } catch (e) {
-      print('Error getting lawyer registration status: $e');
+      print('Error getting lawyer details: $e');
       return false;
     }
   }

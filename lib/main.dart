@@ -8,7 +8,6 @@ import 'screens/file_case_screen.dart';
 import 'screens/legal_suggestion_screen.dart';
 import 'screens/hire_lawyer_screen.dart';
 import 'screens/role_selection_screen.dart';
-import 'screens/LawyerRegistrationScreen.dart';
 import 'screens/LawyerProfileScreen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/splash_screen.dart';
@@ -20,6 +19,7 @@ import 'package:legal_dost/services/auth_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'theme/app_theme.dart';
 import 'theme/page_transitions.dart';
+import 'screens/personal_details_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -142,7 +142,7 @@ class RoleBasedNavigation extends StatelessWidget {
                 onLanguageChange: onLanguageChange,
               );
             } else {
-              return LawyerRegistrationScreen(
+              return PersonalDetailsScreen(
                 onLanguageChange: onLanguageChange,
               );
             }
