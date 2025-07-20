@@ -127,13 +127,32 @@ class _LegalSuggestionScreenState extends State<LegalSuggestionScreen> {
     const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
     final isEnglish = Localizations.localeOf(context).languageCode == 'en';
     final prompt = '''
-You are a legal expert specializing in Indian law. Analyze the case: "$caseText". Provide a structured response with these exact sections, each starting with the heading in bold followed by a colon and concise bullet points (1-2 lines max per point, only the most essential info, no lengthy explanations):
-- **Understanding of the Case**: 1-2 lines summary.
-- **Laws in Your Favor**: 1-2 key laws/sections, 1 line each.
-- **Laws Against Your Case**: 1-2 key challenges, 1 line each.
-- **Procedures to Follow**: 1-2 steps, 1 line each.
-- **Actionable Suggestions**: 1-2 practical steps, 1 line each.
-Respond in ${isEnglish ? 'English' : 'Hindi'} and tailor to Indian law. Keep the entire response as short as possible, only the most important points.
+You are a legal expert specializing in Indian law. Analyze this case: "$caseText"
+
+Provide a detailed legal analysis with these exact sections:
+
+**Understanding of the Case**:
+- Provide a clear summary of the legal issue based on the case description
+
+**Laws in Your Favor**:
+- List specific Indian laws, sections, and provisions that support the case
+- Include relevant IPC sections, civil laws, or constitutional rights
+- For example: "Section 378 IPC - Theft", "Section 420 IPC - Cheating", etc.
+
+**Laws Against Your Case**:
+- Identify potential legal challenges or opposing laws
+- Mention any limitations or exceptions that might apply
+
+**Procedures to Follow**:
+- List specific legal procedures to follow
+- Include filing requirements, documentation needed, and timelines
+- Mention relevant authorities (police, courts, tribunals)
+
+**Actionable Suggestions**:
+- Provide practical steps the person should take immediately
+- Include evidence collection, documentation, and next actions
+
+Respond in ${isEnglish ? 'English' : 'Hindi'}. Be specific about Indian laws and procedures. If the case description is unclear, ask for more details but still provide general guidance based on common legal scenarios.
 ''';
     final requestBody = jsonEncode({
       'contents': [
@@ -155,32 +174,39 @@ Respond in ${isEnglish ? 'English' : 'Hindi'} and tailor to Indian law. Keep the
       final data = jsonDecode(response.body);
       final generatedText = data['candidates'][0]['content']['parts'][0]['text'] as String;
       print('Generated Text: $generatedText'); // Debug the raw response
-      String understanding = 'Based on your input: $caseText';
-      String lawsInFavor = 'No specific laws identified.';
-      String lawsAgainst = 'No opposing laws identified.';
-      String procedures = 'Consult a legal expert.';
-      String suggestions = 'Gather evidence; seek legal aid.';
-      final sections = generatedText.split('- **');
-      for (var section in sections) {
-        section = section.trim();
-        if (section.isEmpty) continue;
-        if (section.startsWith('Understanding of the Case**:')) {
-          understanding = section.split('**:')[1].trim().replaceAll('-', '•').trim();
-        } else if (section.startsWith('Laws in Your Favor**:')) {
-          lawsInFavor = section.split('**:')[1].trim().replaceAll('-', '•').trim();
-        } else if (section.startsWith('Laws Against Your Case**:')) {
-          lawsAgainst = section.split('**:')[1].trim().replaceAll('-', '•').trim();
-        } else if (section.startsWith('Procedures to Follow**:')) {
-          procedures = section.split('**:')[1].trim().replaceAll('-', '•').trim();
-        } else if (section.startsWith('Actionable Suggestions**:')) {
-          suggestions = section.split('**:')[1].trim().replaceAll('-', '•').trim();
+      
+      // Improved parsing with better fallbacks
+      String understanding = _getDefaultUnderstanding(caseText, isEnglish);
+      String lawsInFavor = _getDefaultLawsInFavor(caseText, isEnglish);
+      String lawsAgainst = _getDefaultLawsAgainst(caseText, isEnglish);
+      String procedures = _getDefaultProcedures(caseText, isEnglish);
+      String suggestions = _getDefaultSuggestions(caseText, isEnglish);
+      
+      // Try to parse the AI response
+      final sections = generatedText.split('**');
+      for (int i = 0; i < sections.length - 1; i++) {
+        final section = sections[i].trim();
+        final nextSection = sections[i + 1].trim();
+        
+        if (section.contains('Understanding of the Case') || section.contains('आपके मामले को समझना')) {
+          understanding = _extractContent(nextSection);
+        } else if (section.contains('Laws in Your Favor') || section.contains('आपके पक्ष में कानून')) {
+          lawsInFavor = _extractContent(nextSection);
+        } else if (section.contains('Laws Against Your Case') || section.contains('आपके मामले के खिलाफ कानून')) {
+          lawsAgainst = _extractContent(nextSection);
+        } else if (section.contains('Procedures to Follow') || section.contains('पालन करने की प्रक्रियाएँ')) {
+          procedures = _extractContent(nextSection);
+        } else if (section.contains('Actionable Suggestions') || section.contains('कार्यशील सुझाव')) {
+          suggestions = _extractContent(nextSection);
         }
       }
-      understanding = understanding.isNotEmpty ? understanding.replaceAll('\n', '\n• ').trim() : 'Based on your input: $caseText';
-      lawsInFavor = lawsInFavor.isNotEmpty ? lawsInFavor.replaceAll('\n', '\n• ').trim() : 'No specific laws identified.';
-      lawsAgainst = lawsAgainst.isNotEmpty ? lawsAgainst.replaceAll('\n', '\n• ').trim() : 'No opposing laws identified.';
-      procedures = procedures.isNotEmpty ? procedures.replaceAll('\n', '\n• ').trim() : 'Consult a legal expert.';
-      suggestions = suggestions.isNotEmpty ? suggestions.replaceAll('\n', '\n• ').trim() : 'Gather evidence; seek legal aid.';
+      
+      // Format the content
+      understanding = _formatContent(understanding, isEnglish);
+      lawsInFavor = _formatContent(lawsInFavor, isEnglish);
+      lawsAgainst = _formatContent(lawsAgainst, isEnglish);
+      procedures = _formatContent(procedures, isEnglish);
+      suggestions = _formatContent(suggestions, isEnglish);
       return '''
 ${isEnglish ? 'Legal Analysis' : 'कानूनी विश्लेषण'}
 ${isEnglish ? 'Understanding Your Case' : 'आपके मामले को समझना'}
@@ -362,4 +388,87 @@ $suggestions
       }
     }
     return content.toString();
-  }}
+  }
+
+  String _extractContent(String text) {
+    // Remove common prefixes and clean up the text
+    text = text.replaceAll(':', '').trim();
+    text = text.replaceAll('-', '•').trim();
+    return text;
+  }
+
+  String _formatContent(String content, bool isEnglish) {
+    if (content.isEmpty) return isEnglish ? 'No information available' : 'कोई जानकारी उपलब्ध नहीं';
+    return content.replaceAll('\n', '\n• ').trim();
+  }
+
+  String _getDefaultUnderstanding(String caseText, bool isEnglish) {
+    final lowerCase = caseText.toLowerCase();
+    if (lowerCase.contains('car') && lowerCase.contains('stolen')) {
+      return isEnglish 
+        ? 'This appears to be a case of motor vehicle theft under Indian law'
+        : 'यह भारतीय कानून के तहत मोटर वाहन चोरी का मामला प्रतीत होता है';
+    } else if (lowerCase.contains('theft') || lowerCase.contains('चोरी')) {
+      return isEnglish 
+        ? 'This is a theft case under Indian Penal Code'
+        : 'यह भारतीय दंड संहिता के तहत चोरी का मामला है';
+    } else if (lowerCase.contains('cheat') || lowerCase.contains('धोखा')) {
+      return isEnglish 
+        ? 'This appears to be a case of cheating or fraud'
+        : 'यह धोखाधड़ी या फ्रॉड का मामला प्रतीत होता है';
+    }
+    return isEnglish 
+      ? 'Based on your input: $caseText'
+      : 'आपके इनपुट के आधार पर: $caseText';
+  }
+
+  String _getDefaultLawsInFavor(String caseText, bool isEnglish) {
+    final lowerCase = caseText.toLowerCase();
+    if (lowerCase.contains('car') && lowerCase.contains('stolen')) {
+      return isEnglish 
+        ? '• Section 378 IPC - Theft\n• Section 379 IPC - Punishment for theft\n• Motor Vehicles Act, 1988'
+        : '• धारा 378 आईपीसी - चोरी\n• धारा 379 आईपीसी - चोरी की सजा\n• मोटर वाहन अधिनियम, 1988';
+    } else if (lowerCase.contains('theft') || lowerCase.contains('चोरी')) {
+      return isEnglish 
+        ? '• Section 378 IPC - Theft\n• Section 379 IPC - Punishment for theft'
+        : '• धारा 378 आईपीसी - चोरी\n• धारा 379 आईपीसी - चोरी की सजा';
+    } else if (lowerCase.contains('cheat') || lowerCase.contains('धोखा')) {
+      return isEnglish 
+        ? '• Section 420 IPC - Cheating and dishonestly inducing delivery of property\n• Section 415 IPC - Cheating'
+        : '• धारा 420 आईपीसी - धोखाधड़ी और बेईमानी से संपत्ति का वितरण\n• धारा 415 आईपीसी - धोखाधड़ी';
+    }
+    return isEnglish 
+      ? 'Consult a legal expert for specific laws applicable to your case'
+      : 'आपके मामले पर लागू विशिष्ट कानूनों के लिए कानूनी विशेषज्ञ से सलाह लें';
+  }
+
+  String _getDefaultLawsAgainst(String caseText, bool isEnglish) {
+    return isEnglish 
+      ? '• Burden of proof lies on the complainant\n• Need to establish mens rea (criminal intent)'
+      : '• सबूत का बोझ शिकायतकर्ता पर है\n• मेन्स रिया (आपराधिक इरादा) स्थापित करने की आवश्यकता';
+  }
+
+  String _getDefaultProcedures(String caseText, bool isEnglish) {
+    final lowerCase = caseText.toLowerCase();
+    if (lowerCase.contains('car') && lowerCase.contains('stolen')) {
+      return isEnglish 
+        ? '• File FIR at nearest police station\n• Provide vehicle registration details\n• Collect CCTV footage if available\n• Contact insurance company'
+        : '• निकटतम पुलिस स्टेशन में एफआईआर दर्ज करें\n• वाहन पंजीकरण विवरण प्रदान करें\n• उपलब्ध होने पर सीसीटीवी फुटेज एकत्र करें\n• बीमा कंपनी से संपर्क करें';
+    }
+    return isEnglish 
+      ? '• File FIR at police station\n• Gather all relevant documents\n• Consult a lawyer for legal proceedings'
+      : '• पुलिस स्टेशन में एफआईआर दर्ज करें\n• सभी प्रासंगिक दस्तावेज एकत्र करें\n• कानूनी कार्यवाही के लिए वकील से सलाह लें';
+  }
+
+  String _getDefaultSuggestions(String caseText, bool isEnglish) {
+    final lowerCase = caseText.toLowerCase();
+    if (lowerCase.contains('car') && lowerCase.contains('stolen')) {
+      return isEnglish 
+        ? '• Immediately report to police\n• Document all expenses and losses\n• Keep copies of all documents\n• Consider hiring a lawyer for complex cases'
+        : '• तुरंत पुलिस को रिपोर्ट करें\n• सभी खर्चों और नुकसान का दस्तावेजीकरण करें\n• सभी दस्तावेजों की प्रतियां रखें\n• जटिल मामलों के लिए वकील किराए पर लेने पर विचार करें';
+    }
+    return isEnglish 
+      ? '• Gather all evidence and documents\n• Consult a qualified lawyer\n• Keep detailed records of all communications'
+      : '• सभी सबूत और दस्तावेज एकत्र करें\n• योग्य वकील से सलाह लें\n• सभी संचार का विस्तृत रिकॉर्ड रखें';
+  }
+}
