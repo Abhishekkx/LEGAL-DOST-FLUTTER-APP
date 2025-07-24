@@ -31,9 +31,9 @@ class MockDatabaseService extends _i1.Mock implements _i2.DatabaseService {
   }
 
   @override
-  _i3.Future<void> saveUserRole(String? uid, String? role) =>
+  _i3.Future<void> saveUserRole(String uid, String role, {String? name}) =>
       (super.noSuchMethod(
-            Invocation.method(#saveUserRole, [uid, role]),
+            Invocation.method(#saveUserRole, [uid, role], {#name: name}),
             returnValue: _i3.Future<void>.value(),
             returnValueForMissingStub: _i3.Future<void>.value(),
           )
