@@ -40,25 +40,30 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 
   Future<Map<String, dynamic>?> _getUserData(String uid) async {
-    // Always check users collection first for the name
+    // Always check users collection first for the name and role
     final userDoc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
     final lawyerDoc = await FirebaseFirestore.instance.collection('lawyers').doc(uid).get();
-    final isLawyer = lawyerDoc.exists && lawyerDoc.data() != null;
-    // Prefer name from users, fallback to lawyers
+    
+    // Get name - prefer from users collection, fallback to lawyers collection
     String? name = (userDoc.exists && userDoc.data() != null && (userDoc.data()!['name'] ?? '').toString().trim().isNotEmpty)
         ? userDoc.data()!['name']
         : (lawyerDoc.exists && lawyerDoc.data() != null && (lawyerDoc.data()!['name'] ?? '').toString().trim().isNotEmpty)
         ? lawyerDoc.data()!['name']
         : null;
-    // Prefer role from users, fallback to lawyers
+    
+    // Get role - prefer from users collection, fallback to lawyers collection
     String? role = (userDoc.exists && userDoc.data() != null && (userDoc.data()!['role'] ?? '').toString().trim().isNotEmpty)
         ? userDoc.data()!['role']
         : (lawyerDoc.exists && lawyerDoc.data() != null && (lawyerDoc.data()!['role'] ?? '').toString().trim().isNotEmpty)
         ? lawyerDoc.data()!['role']
-        : null;
+        : 'user'; // Default to 'user' if no role found
+    
+    // Determine if user is a lawyer based on their actual role, not just document existence
+    final isLawyer = role == 'lawyer';
+    
     return {
       'name': (name ?? '').toString().trim(),
-      'role': (role ?? (isLawyer ? 'lawyer' : 'user')).toString().trim(),
+      'role': role.toString().trim(),
       'isLawyer': isLawyer,
     };
   }

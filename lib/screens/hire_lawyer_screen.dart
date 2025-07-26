@@ -32,6 +32,14 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
     'Labour Law',
     'Civil Law',
     'Tax Law',
+    'Intellectual Property Law',
+    'Consumer Law',
+    'Cyber Law',
+    'Banking & Finance Law',
+    'Environmental Law',
+    'Immigration Law',
+    'Insurance Law',
+    'Media & Entertainment Law',
     'Other',
   ];
 
@@ -549,16 +557,6 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
   @override
   void initState() {
     super.initState();
-    _expertiseOptions = [
-      'Family Law',
-      'Criminal Law',
-      'Corporate Law',
-      'Property Law',
-      'Labour Law',
-      'Civil Law',
-      'Tax Law',
-      'Other',
-    ];
   }
 
   Widget _buildInfoRow(IconData icon, String text) {
@@ -583,7 +581,6 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
   void _showLawyerDetails(BuildContext context, Map<String, dynamic> lawyerData, AppLocalizations localizations, String uid) {
     final String name = lawyerData['name'] ?? 'Unknown';
     final String expertise = lawyerData['expertise'] ?? 'N/A';
-    final String experience = lawyerData['experience'] ?? 'N/A';
     final String bio = lawyerData['bio'] ?? 'No bio available.';
     final String email = lawyerData['email'] ?? 'N/A';
     final String state = lawyerData['state'] ?? 'N/A';
@@ -711,14 +708,7 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildDetailSection(
-                      context,
-                      Icons.work,
-                      localizations.experience,
-                      '$experience ${localizations.years}',
-                      Colors.orange,
-                    ),
-                    const SizedBox(height: 16),
+
                     _buildDetailSection(
                       context,
                       Icons.info,
@@ -1034,7 +1024,7 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
                       final lawyerData = filteredLawyers[index].data() as Map<String, dynamic>;
                       final String name = lawyerData['name'] ?? 'Unknown';
                       final String expertise = lawyerData['expertise'] ?? 'N/A';
-                      final String experience = lawyerData['experience'] ?? 'N/A';
+
                       final String state = lawyerData['state'] ?? 'N/A';
                       final String district = lawyerData['district'] ?? 'N/A';
                       final String profileImageUrl = lawyerData['profileImageUrl'] ?? '';
@@ -1068,7 +1058,7 @@ class _HireLawyerScreenState extends State<HireLawyerScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _buildInfoRow(Icons.business_center, expertise),
-                              _buildInfoRow(Icons.work, '${localizations.experienceYears}: $experience'),
+
                               _buildInfoRow(Icons.location_on, '$district, $state'),
                             ],
                           ),

@@ -82,7 +82,7 @@ class LawyerProfileScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         _buildProfileField(Icons.email, localizations.email, profile['email']),
-                        _buildProfileField(Icons.work, localizations.experienceYears, profile['experience']),
+
                         _buildProfileField(Icons.star, localizations.expertise, profile['expertise']),
                         _buildProfileField(Icons.location_on, localizations.state, profile['state']),
                         _buildProfileField(Icons.map, localizations.district, profile['district']),

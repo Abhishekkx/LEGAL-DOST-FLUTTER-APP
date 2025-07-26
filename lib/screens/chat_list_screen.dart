@@ -9,6 +9,7 @@ import 'package:legal_dost/services/database_service.dart';
 import 'package:legal_dost/services/chat_service.dart';
 import 'package:legal_dost/screens/chat_screen.dart';
 import 'package:legal_dost/screens/bottom_nav_bar.dart';
+import 'package:legal_dost/screens/hire_lawyer_screen.dart';
 import 'package:legal_dost/theme/app_theme.dart';
 import 'package:legal_dost/widgets/custom_widgets.dart';
 import 'package:legal_dost/widgets/custom_animation_widgets.dart';
@@ -90,10 +91,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                   var chats = snapshot.data?.docs ?? [];
 
                   if (chats.isEmpty) {
-                    return EmptyStateWidget(
-                      icon: Icons.chat_bubble_outline,
-                      message: localizations.noChats ?? 'No chats yet',
-                    );
+                    return _buildEmptyState(context, localizations);
                   }
 
                   return ListView.builder(
@@ -111,6 +109,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
                       final timeString = timestamp != null
                           ? DateFormat.yMMMd().add_jm().format(timestamp.toDate())
                           : '';
+
+                      // Skip this chat if otherUserUid is empty
+                      if (otherUserUid.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
 
                       return FutureBuilder<DocumentSnapshot>(
                         future: _firestore.collection('users').doc(otherUserUid).get(),
@@ -157,6 +160,109 @@ class _ChatListScreenState extends State<ChatListScreen> {
         onTap: (index) => setState(() => _currentIndex = index),
         role: widget.role,
         onLanguageChange: widget.onLanguageChange,
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context, AppLocalizations localizations) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 120,
+              height: 120,
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.chat_bubble_outline,
+                size: 60,
+                color: AppTheme.primaryColor,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              localizations.noChats,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Start connecting with experienced lawyers\nto get legal guidance and support',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.grey[600],
+                height: 1.5,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const HireLawyerScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.person_search, color: Colors.white),
+                label: Text(
+                  localizations.hireALawyer,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primaryColor,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 2,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  // Navigate to community screen
+                  Navigator.pushNamed(context, '/community');
+                },
+                icon: Icon(Icons.groups, color: AppTheme.primaryColor),
+                label: Text(
+                  localizations.community,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: AppTheme.primaryColor),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

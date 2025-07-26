@@ -4,8 +4,9 @@ import 'package:legal_dost/services/database_service.dart';
 import 'package:legal_dost/services/auth_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'home_screen.dart';
+import '../main.dart';
 import '../widgets/custom_widgets.dart';
+import '../utils/location_data.dart';
 
 class PersonalDetailsScreen extends StatefulWidget {
   final Function(String) onLanguageChange;
@@ -26,7 +27,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
   final _expertiseController = TextEditingController();
   final _collegeNameController = TextEditingController();
   final _collegeEmailController = TextEditingController();
-  final _experienceController = TextEditingController();
+  final _bioController = TextEditingController();
   final _yearController = TextEditingController();
 
   String? _selectedGender;
@@ -64,57 +65,112 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
   ];
   String? _selectedExpertise;
 
-  // Example state/district map (should be replaced with full list)
-  final Map<String, List<String>> _stateDistrictMap = {
-    "Andhra Pradesh": ["Anantapur", "Chittoor", "East Godavari", "Guntur", "Kadapa", "Krishna", "Kurnool", "Nellore", "Prakasam", "Srikakulam", "Visakhapatnam", "Vizianagaram", "West Godavari"],
-    "Arunachal Pradesh": ["Anjaw", "Changlang", "Dibang Valley", "East Kameng", "East Siang", "Kamle", "Kra Daadi", "Kurung Kumey", "Lepa Rada", "Lohit", "Longding", "Lower Dibang Valley", "Lower Siang", "Lower Subansiri", "Namsai", "Pakke Kessang", "Papum Pare", "Shi Yomi", "Siang", "Tawang", "Tirap", "Upper Siang", "Upper Subansiri", "West Kameng", "West Siang"],
-    "Assam": ["Baksa", "Barpeta", "Biswanath", "Bongaigaon", "Cachar", "Charaideo", "Chirang", "Darrang", "Dhemaji", "Dhubri", "Dibrugarh", "Dima Hasao", "Goalpara", "Golaghat", "Hailakandi", "Hojai", "Jorhat", "Kamrup", "Kamrup Metropolitan", "Karbi Anglong", "Karimganj", "Kokrajhar", "Lakhimpur", "Majuli", "Morigaon", "Nagaon", "Nalbari", "Sivasagar", "Sonitpur", "South Salmara-Mankachar", "Tinsukia", "Udalguri", "West Karbi Anglong"],
-    "Bihar": ["Araria", "Arwal", "Aurangabad", "Banka", "Begusarai", "Bhagalpur", "Bhojpur", "Buxar", "Darbhanga", "East Champaran", "Gaya", "Gopalganj", "Jamui", "Jehanabad", "Kaimur", "Katihar", "Khagaria", "Kishanganj", "Lakhisarai", "Madhepura", "Madhubani", "Munger", "Muzaffarpur", "Nalanda", "Nawada", "Patna", "Purnia", "Rohtas", "Saharsa", "Samastipur", "Saran", "Sheikhpura", "Sheohar", "Sitamarhi", "Siwan", "Supaul", "Vaishali", "West Champaran"],
-    "Chhattisgarh": ["Balod", "Baloda Bazar", "Balrampur", "Bastar", "Bemetara", "Bijapur", "Bilaspur", "Dantewada", "Dhamtari", "Durg", "Gariaband", "Gaurela-Pendra-Marwahi", "Janjgir-Champa", "Jashpur", "Kabirdham", "Kanker", "Kondagaon", "Korba", "Koriya", "Mahasamund", "Mungeli", "Narayanpur", "Raigarh", "Raipur", "Rajnandgaon", "Sukma", "Surajpur", "Surguja"],
-    "Goa": ["North Goa", "South Goa"],
-    "Gujarat": ["Ahmedabad", "Amreli", "Anand", "Aravalli", "Banaskantha", "Bharuch", "Bhavnagar", "Botad", "Chhota Udaipur", "Dahod", "Dang", "Devbhoomi Dwarka", "Gandhinagar", "Gir Somnath", "Jamnagar", "Junagadh", "Kheda", "Kutch", "Mahisagar", "Mehsana", "Morbi", "Narmada", "Navsari", "Panchmahal", "Patan", "Porbandar", "Rajkot", "Sabarkantha", "Surat", "Surendranagar", "Tapi", "Vadodara", "Valsad"],
-    "Haryana": ["Ambala", "Bhiwani", "Charkhi Dadri", "Faridabad", "Fatehabad", "Gurugram", "Hisar", "Jhajjar", "Jind", "Kaithal", "Karnal", "Kurukshetra", "Mahendragarh", "Nuh", "Palwal", "Panchkula", "Panipat", "Rewari", "Rohtak", "Sirsa", "Sonipat", "Yamunanagar"],
-    "Himachal Pradesh": ["Bilaspur", "Chamba", "Hamirpur", "Kangra", "Kinnaur", "Kullu", "Lahaul and Spiti", "Mandi", "Shimla", "Sirmaur", "Solan", "Una"],
-    "Jharkhand": ["Bokaro", "Chatra", "Deoghar", "Dhanbad", "Dumka", "East Singhbhum", "Garhwa", "Giridih", "Godda", "Gumla", "Hazaribagh", "Jamtara", "Khunti", "Koderma", "Latehar", "Lohardaga", "Pakur", "Palamu", "Ramgarh", "Ranchi", "Sahebganj", "Seraikela-Kharsawan", "Simdega", "West Singhbhum"],
-    "Karnataka": ["Bagalkot", "Ballari", "Belagavi", "Bengaluru Rural", "Bengaluru Urban", "Bidar", "Chamarajanagar", "Chikballapur", "Chikkamagaluru", "Chitradurga", "Dakshina Kannada", "Davanagere", "Dharwad", "Gadag", "Hassan", "Haveri", "Kalaburagi", "Kodagu", "Kolar", "Koppal", "Mandya", "Mysuru", "Raichur", "Ramanagara", "Shivamogga", "Tumakuru", "Udupi", "Uttara Kannada", "Vijayapura", "Yadgir"],
-    "Kerala": ["Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam", "Kottayam", "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta", "Thiruvananthapuram", "Thrissur", "Wayanad"],
-    "Madhya Pradesh": ["Agar Malwa", "Alirajpur", "Anuppur", "Ashoknagar", "Balaghat", "Barwani", "Betul", "Bhind", "Bhopal", "Burhanpur", "Chhatarpur", "Chhindwara", "Damoh", "Datia", "Dewas", "Dhar", "Dindori", "Guna", "Gwalior", "Harda", "Hoshangabad", "Indore", "Jabalpur", "Jhabua", "Katni", "Khandwa", "Khargone", "Mandla", "Mandsaur", "Morena", "Narsinghpur", "Neemuch", "Niwari", "Panna", "Raisen", "Rajgarh", "Ratlam", "Rewa", "Sagar", "Satna", "Sehore", "Seoni", "Shahdol", "Shajapur", "Sheopur", "Shivpuri", "Sidhi", "Singrauli", "Tikamgarh", "Ujjain", "Umaria", "Vidisha"],
-    "Maharashtra": ["Ahmednagar", "Akola", "Amravati", "Aurangabad", "Beed", "Bhandara", "Buldhana", "Chandrapur", "Dhule", "Gadchiroli", "Gondia", "Hingoli", "Jalgaon", "Jalna", "Kolhapur", "Latur", "Mumbai City", "Mumbai Suburban", "Nagpur", "Nanded", "Nandurbar", "Nashik", "Osmanabad", "Palghar", "Parbhani", "Pune", "Raigad", "Ratnagiri", "Sangli", "Satara", "Sindhudurg", "Solapur", "Thane", "Wardha", "Washim", "Yavatmal"],
-    "Manipur": ["Bishnupur", "Chandel", "Churachandpur", "Imphal East", "Imphal West", "Jiribam", "Kakching", "Kamjong", "Kangpokpi", "Noney", "Pherzawl", "Senapati", "Tamenglong", "Tengnoupal", "Thoubal", "Ukhrul"],
-    "Meghalaya": ["East Garo Hills", "East Jaintia Hills", "East Khasi Hills", "North Garo Hills", "Ri Bhoi", "South Garo Hills", "South West Garo Hills", "South West Khasi Hills", "West Garo Hills", "West Jaintia Hills", "West Khasi Hills"],
-    "Mizoram": ["Aizawl", "Champhai", "Hnahthial", "Khawzawl", "Kolasib", "Lawngtlai", "Lunglei", "Mamit", "Saiha", "Saitual", "Serchhip"],
-    "Nagaland": ["Chümoukedima", "Dimapur", "Kiphire", "Kohima", "Longleng", "Mokokchung", "Mon", "Niuland", "Peren", "Phek", "Shamator", "Tseminyu", "Tuensang", "Wokha", "Zünheboto"],
-    "Odisha": ["Angul", "Balangir", "Balasore", "Bargarh", "Bhadrak", "Boudh", "Cuttack", "Deogarh", "Dhenkanal", "Gajapati", "Ganjam", "Jagatsinghpur", "Jajpur", "Jharsuguda", "Kalahandi", "Kandhamal", "Kendrapara", "Kendujhar", "Khordha", "Koraput", "Malkangiri", "Mayurbhanj", "Nabarangpur", "Nayagarh", "Nuapada", "Puri", "Rayagada", "Sambalpur", "Sonepur", "Sundargarh"],
-    "Punjab": ["Amritsar", "Barnala", "Bathinda", "Faridkot", "Fatehgarh Sahib", "Fazilka", "Ferozepur", "Gurdaspur", "Hoshiarpur", "Jalandhar", "Kapurthala", "Ludhiana", "Malerkotla", "Mansa", "Moga", "Mohali", "Muktsar", "Pathankot", "Patiala", "Rupnagar", "Sangrur", "SAS Nagar", "SBS Nagar", "Sri Muktsar Sahib", "Tarn Taran"],
-    "Rajasthan": ["Ajmer", "Alwar", "Banswara", "Baran", "Barmer", "Bharatpur", "Bhilwara", "Bikaner", "Bundi", "Chittorgarh", "Churu", "Dausa", "Dholpur", "Dungarpur", "Ganganagar", "Hanumangarh", "Jaipur", "Jaisalmer", "Jalore", "Jhalawar", "Jhunjhunu", "Jodhpur", "Karauli", "Kota", "Nagaur", "Pali", "Pratapgarh", "Rajsamand", "Sawai Madhopur", "Sikar", "Sirohi", "Tonk", "Udaipur"],
-    "Sikkim": ["East Sikkim", "North Sikkim", "South Sikkim", "West Sikkim", "Pakyong", "Soreng"],
-    "Tamil Nadu": ["Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore", "Dharmapuri", "Dindigul", "Erode", "Kallakurichi", "Kanchipuram", "Kanyakumari", "Karur", "Krishnagiri", "Madurai", "Mayiladuthurai", "Nagapattinam", "Namakkal", "Nilgiris", "Perambalur", "Pudukkottai", "Ramanathapuram", "Ranipet", "Salem", "Sivaganga", "Tenkasi", "Thanjavur", "Theni", "Thoothukudi", "Tiruchirappalli", "Tirunelveli", "Tirupathur", "Tiruppur", "Tiruvallur", "Tiruvannamalai", "Tiruvarur", "Vellore", "Viluppuram", "Virudhunagar"],
-    "Telangana": ["Adilabad", "Bhadradri Kothagudem", "Hyderabad", "Jagtial", "Jangaon", "Jayashankar Bhupalpally", "Jogulamba Gadwal", "Kamareddy", "Karimnagar", "Khammam", "Komaram Bheem", "Mahabubabad", "Mahabubnagar", "Mancherial", "Medak", "Medchal–Malkajgiri", "Mulugu", "Nagarkurnool", "Nalgonda", "Narayanpet", "Nirmal", "Nizamabad", "Peddapalli", "Rajanna Sircilla", "Ranga Reddy", "Sangareddy", "Siddipet", "Suryapet", "Vikarabad", "Wanaparthy", "Warangal Rural", "Warangal Urban", "Yadadri Bhuvanagiri"],
-    "Tripura": ["Dhalai", "Gomati", "Khowai", "North Tripura", "Sepahijala", "South Tripura", "Unakoti", "West Tripura"],
-    "Uttar Pradesh": ["Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya", "Azamgarh", "Baghpat", "Bahraich", "Ballia", "Balrampur", "Banda", "Barabanki", "Bareilly", "Basti", "Bhadohi", "Bijnor", "Budaun", "Bulandshahr", "Chandauli", "Chitrakoot", "Deoria", "Etah", "Etawah", "Farrukhabad", "Fatehpur", "Firozabad", "Gautam Buddha Nagar", "Ghaziabad", "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur", "Hapur", "Hardoi", "Hathras", "Jalaun", "Jaunpur", "Jhansi", "Kannauj", "Kanpur Dehat", "Kanpur Nagar", "Kasganj", "Kaushambi", "Kheri", "Kushinagar", "Lalitpur", "Lucknow", "Maharajganj", "Mahoba", "Mainpuri", "Mathura", "Mau", "Meerut", "Mirzapur", "Moradabad", "Muzaffarnagar", "Pilibhit", "Pratapgarh", "Prayagraj", "Raebareli", "Rampur", "Saharanpur", "Sambhal", "Sant Kabir Nagar", "Shahjahanpur", "Shamli", "Shravasti", "Siddharthnagar", "Sitapur", "Sonbhadra", "Sultanpur", "Unnao", "Varanasi"],
-    "Uttarakhand": ["Almora", "Bageshwar", "Chamoli", "Champawat", "Dehradun", "Haridwar", "Nainital", "Pauri Garhwal", "Pithoragarh", "Rudraprayag", "Tehri Garhwal", "Udham Singh Nagar", "Uttarkashi"],
-    "West Bengal": ["Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur", "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri", "Jhargram", "Kalimpong", "Kolkata", "Malda", "Murshidabad", "Nadia", "North 24 Parganas", "Paschim Bardhaman", "Paschim Medinipur", "Purba Bardhaman", "Purba Medinipur", "Purulia", "South 24 Parganas", "Uttar Dinajpur"],
-    "Andaman and Nicobar Islands": ["Nicobar", "North and Middle Andaman", "South Andaman"],
-    "Chandigarh": ["Chandigarh"],
-    "Dadra and Nagar Haveli and Daman and Diu": ["Dadra and Nagar Haveli", "Daman", "Diu"],
-    "Delhi": ["Central Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi", "North West Delhi", "Shahdara", "South Delhi", "South East Delhi", "South West Delhi", "West Delhi"],
-    "Jammu and Kashmir": ["Anantnag", "Bandipora", "Baramulla", "Budgam", "Doda", "Ganderbal", "Jammu", "Kathua", "Kishtwar", "Kulgam", "Kupwara", "Poonch", "Pulwama", "Rajouri", "Ramban", "Reasi", "Samba", "Shopian", "Srinagar", "Udhampur"],
-    "Ladakh": ["Kargil", "Leh"],
-    "Lakshadweep": ["Agatti", "Amini", "Andrott", "Bitra", "Chetlat", "Kadmat", "Kalpeni", "Kavaratti", "Kiltan", "Minicoy"],
-    "Puducherry": ["Karaikal", "Mahe", "Puducherry", "Yanam"]
-  };
 
-  List<String> get _states => _stateDistrictMap.keys.toList();
-  List<String> get _districts => _selectedState != null ? _stateDistrictMap[_selectedState!] ?? [] : [];
+
+  List<String> get _states => LocationData.states;
+  List<String> get _districts => LocationData.getDistricts(_selectedState);
 
   @override
   void initState() {
     super.initState();
+    _loadExistingUserData();
+  }
+
+  Future<void> _loadExistingUserData() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      if (user.displayName != null) _nameController.text = user.displayName!;
-      if (user.email != null) _collegeEmailController.text = user.email!;
+      // Load existing user data if available
+      try {
+        final userDetails = await _databaseService.getUserDetails(user.uid);
+        if (userDetails != null) {
+          // Check if user already has a complete profile
+          bool hasCompleteProfile = _hasCompleteProfile(userDetails);
+          
+          if (hasCompleteProfile) {
+            // User already has complete profile, navigate to home screen
+            String role = userDetails['role'] ?? 'user';
+            if (mounted) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => MainHomeScreen(
+                    role: role,
+                    onLanguageChange: widget.onLanguageChange,
+                  ),
+                ),
+              );
+            }
+            return;
+          }
+          
+          // Load existing data into form fields
+          setState(() {
+            _nameController.text = userDetails['name'] ?? user.displayName ?? '';
+            _ageController.text = userDetails['age']?.toString() ?? '';
+            _professionController.text = userDetails['profession'] ?? '';
+            _selectedGender = userDetails['gender'];
+            _selectedRole = userDetails['role'];
+            _selectedLawyerType = userDetails['lawyerType'];
+            _selectedState = userDetails['state'];
+            _selectedDistrict = userDetails['district'];
+            _barCouncilIdController.text = userDetails['barCouncilId'] ?? '';
+            _currentPlaceController.text = userDetails['currentPlace'] ?? '';
+            _courtController.text = userDetails['court'] ?? '';
+            _expertiseController.text = userDetails['expertise'] ?? '';
+            _selectedExpertise = userDetails['expertise'];
+            _collegeNameController.text = userDetails['collegeName'] ?? '';
+            _bioController.text = userDetails['bio'] ?? '';
+            _yearController.text = userDetails['year'] ?? '';
+            _collegeEmailController.text = userDetails['collegeEmail'] ?? user.email ?? '';
+          });
+        } else {
+          // Set default values from Firebase Auth
+          if (user.displayName != null) _nameController.text = user.displayName!;
+          if (user.email != null) _collegeEmailController.text = user.email!;
+        }
+      } catch (e) {
+        print('Error loading existing user data: $e');
+        // Fallback to Firebase Auth data
+        if (user.displayName != null) _nameController.text = user.displayName!;
+        if (user.email != null) _collegeEmailController.text = user.email!;
+      }
     }
+  }
+
+  bool _hasCompleteProfile(Map<String, dynamic> userDetails) {
+    // Check basic required fields
+    if (userDetails['name'] == null || userDetails['name'].toString().isEmpty) return false;
+    if (userDetails['role'] == null) return false;
+    if (userDetails['age'] == null || userDetails['age'].toString().isEmpty) return false;
+    if (userDetails['gender'] == null) return false;
+    if (userDetails['profession'] == null || userDetails['profession'].toString().isEmpty) return false;
+    
+    // If user role, basic profile is complete
+    if (userDetails['role'] == 'user') return true;
+    
+    // If lawyer, check lawyer-specific fields
+    if (userDetails['role'] == 'lawyer') {
+      if (userDetails['lawyerType'] == null) return false;
+      if (userDetails['state'] == null) return false;
+      if (userDetails['district'] == null) return false;
+      if (userDetails['expertise'] == null || userDetails['expertise'].toString().isEmpty) return false;
+      
+      if (userDetails['lawyerType'] == 'working') {
+        if (userDetails['barCouncilId'] == null || userDetails['barCouncilId'].toString().isEmpty) return false;
+        if (userDetails['currentPlace'] == null || userDetails['currentPlace'].toString().isEmpty) return false;
+        if (userDetails['court'] == null || userDetails['court'].toString().isEmpty) return false;
+        if (userDetails['bio'] == null || userDetails['bio'].toString().isEmpty) return false;
+      } else if (userDetails['lawyerType'] == 'student') {
+        if (userDetails['year'] == null || userDetails['year'].toString().isEmpty) return false;
+        if (userDetails['bio'] == null || userDetails['bio'].toString().isEmpty) return false;
+        if (userDetails['collegeName'] == null || userDetails['collegeName'].toString().isEmpty) return false;
+        if (userDetails['collegeEmail'] == null || userDetails['collegeEmail'].toString().isEmpty) return false;
+      }
+      
+      return true;
+    }
+    
+    return false;
   }
 
   @override
@@ -128,7 +184,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
     _expertiseController.dispose();
     _collegeNameController.dispose();
     _collegeEmailController.dispose();
-    _experienceController.dispose();
+    _bioController.dispose();
     _yearController.dispose();
     super.dispose();
   }
@@ -162,7 +218,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
         await prefs.setBool('hasCompletedRoleSelection', true);
         if (mounted) {
           Navigator.pushReplacement(context, MaterialPageRoute(
-            builder: (context) => HomeScreen(role: 'user', onLanguageChange: widget.onLanguageChange),
+            builder: (context) => MainHomeScreen(role: 'user', onLanguageChange: widget.onLanguageChange),
           ));
         }
       } else if (role == 'lawyer') {
@@ -174,13 +230,14 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
             'state': _selectedState,
             'district': _selectedDistrict,
             'court': _courtController.text.trim(),
-            'expertise': _expertiseController.text.trim(),
+            'expertise': _selectedExpertise,
+            'bio': _bioController.text.trim(),
           });
         } else if (_selectedLawyerType == 'student') {
           userData.addAll({
             'lawyerType': 'student',
             'year': _yearController.text.trim(),
-            'experience': _experienceController.text.trim(),
+            'bio': _bioController.text.trim(),
             'collegeName': _collegeNameController.text.trim(),
             'expertise': _selectedExpertise,
             'state': _selectedState,
@@ -190,11 +247,12 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
         }
         await _databaseService.saveUserRole(uid, 'lawyer', name: name);
         await _databaseService.saveLawyerDetails(uid, userData);
+        await _databaseService.saveLawyerRegistrationStatus(uid, true); // Mark lawyer as registered
         SharedPreferences prefs = await SharedPreferences.getInstance();
         await prefs.setBool('hasCompletedRoleSelection', true);
         if (mounted) {
           Navigator.pushReplacement(context, MaterialPageRoute(
-            builder: (context) => HomeScreen(role: 'lawyer', onLanguageChange: widget.onLanguageChange),
+            builder: (context) => MainHomeScreen(role: 'lawyer', onLanguageChange: widget.onLanguageChange),
           ));
         }
       }
@@ -309,6 +367,14 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                     decoration: const InputDecoration(labelText: 'Expertise'),
                     validator: (v) => v == null || v.isEmpty ? 'Expertise required' : null,
                   ),
+                  const SizedBox(height: 12),
+                  CustomTextField(
+                    label: 'Bio',
+                    controller: _bioController,
+                    maxLines: 3,
+                    validator: (v) => v == null || v.isEmpty ? 'Bio required' : null,
+                    hint: 'Tell us about your legal experience, achievements, and specializations...',
+                  ),
                 ],
                 if (_selectedLawyerType == 'student') ...[
                   const SizedBox(height: 12),
@@ -321,9 +387,11 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                   ),
                   const SizedBox(height: 12),
                   CustomTextField(
-                    label: 'Experience',
-                    controller: _experienceController,
-                    validator: (v) => v == null || v.isEmpty ? 'Experience required' : null,
+                    label: 'Bio',
+                    controller: _bioController,
+                    maxLines: 3,
+                    validator: (v) => v == null || v.isEmpty ? 'Bio required' : null,
+                    hint: 'Tell us about your academic achievements, internships, and legal interests...',
                   ),
                   const SizedBox(height: 12),
                   CustomTextField(

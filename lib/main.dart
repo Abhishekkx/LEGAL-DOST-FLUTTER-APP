@@ -114,6 +114,7 @@ class RoleBasedNavigation extends StatelessWidget {
     return FutureBuilder(
       future: Future.wait([
         databaseService.getUserRole(uid),
+        databaseService.getUserDetails(uid),
         databaseService.getLawyerRegistrationStatus(uid) ?? Future.value(false),
       ]),
       builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
@@ -122,55 +123,67 @@ class RoleBasedNavigation extends StatelessWidget {
         }
 
         String? role = snapshot.data![0] as String?;
-        bool isLawyerRegistered = snapshot.data![1] as bool? ?? false;
+        Map<String, dynamic>? userDetails = snapshot.data![1] as Map<String, dynamic>?;
+        bool isLawyerRegistered = snapshot.data![2] as bool? ?? false;
 
         final onLanguageChange = (String languageCode) {
           _LegalDostAppState? state = context.findAncestorStateOfType<_LegalDostAppState>();
           state?._changeLanguage(languageCode);
         };
 
-        if (role != null) {
+        // Check if user has completed profile setup
+        bool hasCompletedProfile = userDetails != null && 
+                                 userDetails['name'] != null && 
+                                 userDetails['name'].toString().isNotEmpty &&
+                                 userDetails['role'] != null;
+
+        if (role != null && hasCompletedProfile) {
           if (role == 'user') {
-            return HomeScreen(
+            return MainHomeScreen(
               role: 'user',
               onLanguageChange: onLanguageChange,
             );
           } else if (role == 'lawyer') {
-            if (isLawyerRegistered) {
-              return HomeScreen(
+            // For lawyers, also check if they have completed their specific profile
+            bool hasLawyerProfile = userDetails['lawyerType'] != null;
+            if (hasLawyerProfile) {
+              return MainHomeScreen(
                 role: 'lawyer',
                 onLanguageChange: onLanguageChange,
               );
             } else {
+              // Lawyer role exists but profile is incomplete
               return PersonalDetailsScreen(
                 onLanguageChange: onLanguageChange,
               );
             }
           }
         }
-        return RoleSelectionScreen(
-          onLanguageChange: onLanguageChange, // Pass the function
+        
+        // If no role or incomplete profile, show profile setup
+        return PersonalDetailsScreen(
+          onLanguageChange: onLanguageChange,
         );
       },
     );
   }
 }
 
-class HomeScreen extends StatefulWidget {
+class MainHomeScreen extends StatefulWidget {
   final String role;
   final Function(String) onLanguageChange;
 
-  const HomeScreen({
+  const MainHomeScreen({
     super.key,
     required this.role,
     required this.onLanguageChange,
   });
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<MainHomeScreen> createState() => _MainHomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _MainHomeScreenState extends State<MainHomeScreen> {
   bool _showWelcome = true;
   bool showWelcomeMessage = true; // Added missing variable
   final AuthService _authService = AuthService();

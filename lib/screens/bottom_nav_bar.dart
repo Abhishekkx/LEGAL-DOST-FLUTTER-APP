@@ -49,7 +49,7 @@ class BottomNavBar extends StatelessWidget {
         );
         break;
       case 1: // Home
-        targetScreen = HomeScreen(
+        targetScreen = MainHomeScreen(
           role: role,
           onLanguageChange: onLanguageChange,
         );
