@@ -2,11 +2,13 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'dart:math';
 import 'package:flutter/foundation.dart';
+import '../config/env.dart';
 
 class ApiService {
   static const String _geminiApiUrl =
       'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
-  static const String _apiKey = 'AIzaSyAl2ZZno-C2hmXh58-1hHoXAJtUJqLjl3Q';
+  // Hardcoded Gemini key removed. It now comes from env.json (git-ignored).
+  static const String _apiKey = Env.geminiApiKey;
 
   Future<List<Map<String, String>>> fetchLegalContent(String locale, {String? query}) async {
     final prompt = query != null && query.isNotEmpty
@@ -15,8 +17,8 @@ class ApiService {
 
     try {
       final response = await http.post(
-        Uri.parse('$_geminiApiUrl?key=$_apiKey'),
-        headers: {'Content-Type': 'application/json'},
+        Uri.parse(_geminiApiUrl),
+        headers: {'Content-Type': 'application/json', 'x-goog-api-key': _apiKey},
         body: jsonEncode({
           'contents': [
             {
@@ -79,8 +81,8 @@ class ApiService {
 
     try {
       final response = await http.post(
-        Uri.parse('$_geminiApiUrl?key=$_apiKey'),
-        headers: {'Content-Type': 'application/json'},
+        Uri.parse(_geminiApiUrl),
+        headers: {'Content-Type': 'application/json', 'x-goog-api-key': _apiKey},
         body: jsonEncode({
           'contents': [
             {
